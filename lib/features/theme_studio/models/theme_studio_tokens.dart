@@ -520,6 +520,45 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       useMaterial3: true,
       brightness: brightness,
       scaffoldBackgroundColor: bg,
+      canvasColor: bg,
+      dividerColor: border,
+      appBarTheme: AppBarTheme(
+        backgroundColor: surface,
+        foregroundColor: fg,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surface,
+        indicatorColor: surface2,
+        surfaceTintColor: Colors.transparent,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(color: selected ? accent : muted);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11.5,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? fg : muted,
+          );
+        }),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        shape: shape,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      dividerTheme: DividerThemeData(color: border, thickness: borderWidth),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: surface2,
+        contentTextStyle: TextStyle(color: fg),
+      ),
       colorScheme: ColorScheme(
         brightness: brightness,
         primary: accent,
@@ -593,4 +632,10 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       motion: t < 0.5 ? motion : other.motion,
     );
   }
+}
+
+extension ThemeStudioContextExt on BuildContext {
+  AppThemeTokens get themeTokens =>
+      Theme.of(this).extension<AppThemeTokens>() ??
+      ThemeStudioConfig.obsidianLedger.toThemeExtension();
 }

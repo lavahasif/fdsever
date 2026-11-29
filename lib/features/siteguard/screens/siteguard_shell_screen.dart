@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../theme_studio/models/theme_studio_tokens.dart';
 import '../providers/siteguard_providers.dart';
 import 'siteguard_blocklist_screen.dart';
 import 'siteguard_home_screen.dart';
@@ -46,7 +47,7 @@ class _SiteGuardShellScreenState extends ConsumerState<SiteGuardShellScreen>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(siteGuardProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -62,22 +63,23 @@ class _SiteGuardShellScreenState extends ConsumerState<SiteGuardShellScreen>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF18181B) : Colors.white,
+            color: tokens.surface,
             border: Border(
               bottom: BorderSide(
-                color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                color: tokens.border,
+                width: tokens.borderWidth,
               ),
             ),
           ),
           child: Row(
             children: [
-              _navTab(0, LucideIcons.shield, 'Home', isDark),
+              _navTab(0, LucideIcons.shield, 'Home', tokens),
               const SizedBox(width: 6),
-              _navTab(1, LucideIcons.globeLock, 'Blocklist', isDark),
+              _navTab(1, LucideIcons.globeLock, 'Blocklist', tokens),
               const SizedBox(width: 6),
-              _navTab(2, LucideIcons.messageSquare, 'Message', isDark),
+              _navTab(2, LucideIcons.messageSquare, 'Message', tokens),
               const SizedBox(width: 6),
-              _navTab(3, LucideIcons.settings, 'Settings', isDark),
+              _navTab(3, LucideIcons.settings, 'Settings', tokens),
             ],
           ),
         ),
@@ -99,19 +101,17 @@ class _SiteGuardShellScreenState extends ConsumerState<SiteGuardShellScreen>
     );
   }
 
-  Widget _navTab(int idx, IconData icon, String label, bool isDark) {
+  Widget _navTab(int idx, IconData icon, String label, AppThemeTokens tokens) {
     final active = _selectedIndex == idx;
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(tokens.radius),
         onTap: () => setState(() => _selectedIndex = idx),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
-            color: active
-                ? (isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7))
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            color: active ? tokens.surface2 : Colors.transparent,
+            borderRadius: BorderRadius.circular(tokens.radius),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -119,7 +119,7 @@ class _SiteGuardShellScreenState extends ConsumerState<SiteGuardShellScreen>
               Icon(
                 icon,
                 size: 14,
-                color: active ? const Color(0xFF10B981) : Colors.grey,
+                color: active ? tokens.accent : tokens.muted,
               ),
               const SizedBox(width: 5),
               Flexible(
@@ -128,6 +128,7 @@ class _SiteGuardShellScreenState extends ConsumerState<SiteGuardShellScreen>
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
+                    color: active ? tokens.fg : tokens.muted,
                     fontWeight: active ? FontWeight.bold : FontWeight.normal,
                   ),
                 ),

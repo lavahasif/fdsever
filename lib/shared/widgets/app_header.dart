@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,11 +8,13 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/crash_log_service.dart';
 import '../../features/diagnostics/screens/crash_logs_screen.dart';
-import '../../features/settings/providers/settings_provider.dart';
+import '../../features/theme_studio/models/theme_studio_tokens.dart';
+import '../../features/theme_studio/providers/theme_studio_provider.dart';
+import '../../features/theme_studio/screens/theme_studio_screen.dart';
 import '../../features/web_server/providers/web_server_provider.dart';
 import 'status_badge.dart';
 
-class AppHeader extends StatelessWidget {
+class AppHeader extends ConsumerWidget {
   final VoidCallback? onMenuPressed;
   final VoidCallback? onSettingsPressed;
 
@@ -22,18 +25,19 @@ class AppHeader extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final serverProvider = context.watch<WebServerProvider>();
-    final settingsProvider = context.watch<SettingsProvider>();
+    final tokens = context.themeTokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: tokens.surface,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+            color: tokens.border,
+            width: tokens.borderWidth,
           ),
         ),
       ),
@@ -57,10 +61,11 @@ class AppHeader extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5),
-                  borderRadius: BorderRadius.circular(8),
+                  color: tokens.surface2,
+                  borderRadius: BorderRadius.circular(tokens.radius),
+                  border: Border.all(color: tokens.border),
                 ),
-                child: const Icon(LucideIcons.server, size: 16),
+                child: Icon(LucideIcons.server, size: 16, color: tokens.fg),
               ),
               const SizedBox(width: 8),
               Column(
@@ -69,14 +74,14 @@ class AppHeader extends StatelessWidget {
                 children: [
                   Text(
                     AppConstants.appName,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: tokens.fg),
                   ),
                   if (!isTiny)
                     Text(
                       'v${AppConstants.appVersion}',
                       style: TextStyle(
                         fontSize: 9,
-                        color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                        color: tokens.muted,
                       ),
                     ),
                 ],
@@ -119,16 +124,27 @@ class AppHeader extends StatelessWidget {
                 const SizedBox(width: 2),
               ],
 
-              // Theme Toggle
+              // Theme Studio & Brightness Toggle
               ShadButton.ghost(
                 size: ShadButtonSize.sm,
                 onPressed: () {
-                  final newMode = isDark ? ThemeMode.light : ThemeMode.dark;
-                  settingsProvider.setThemeMode(newMode);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ThemeStudioScreen()),
+                  );
+                },
+                child: Icon(LucideIcons.palette, size: 16, color: tokens.accent),
+              ),
+              ShadButton.ghost(
+                size: ShadButtonSize.sm,
+                onPressed: () {
+                  final next = isDark ? Brightness.light : Brightness.dark;
+                  ref.read(themeStudioProvider.notifier).setBrightness(next);
                 },
                 child: Icon(
                   isDark ? LucideIcons.sun : LucideIcons.moon,
                   size: 16,
+                  color: tokens.fg,
                 ),
               ),
 

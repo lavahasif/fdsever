@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../theme_studio/models/theme_studio_tokens.dart';
 import '../providers/siteguard_providers.dart';
 
 class SiteGuardHomeScreen extends ConsumerWidget {
@@ -82,7 +83,7 @@ class SiteGuardHomeScreen extends ConsumerWidget {
     final state = ref.watch(siteGuardProvider);
     final channel = ref.read(siteGuardChannelProvider);
     final notifier = ref.read(siteGuardProvider.notifier);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
     final timeFmt = DateFormat('MMM d, HH:mm');
 
     return RefreshIndicator(
@@ -192,7 +193,7 @@ class SiteGuardHomeScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: _statCard(
-                  isDark: isDark,
+                  tokens: tokens,
                   icon: LucideIcons.ban,
                   accent: const Color(0xFFEF4444),
                   label: 'Blocks Today',
@@ -203,10 +204,10 @@ class SiteGuardHomeScreen extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(tokens.radius),
                   onTap: onOpenBlocklist,
                   child: _statCard(
-                    isDark: isDark,
+                    tokens: tokens,
                     icon: LucideIcons.globeLock,
                     accent: const Color(0xFF10B981),
                     label: 'Blocked Domains',
@@ -224,10 +225,11 @@ class SiteGuardHomeScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF18181B) : Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              color: tokens.surface,
+              borderRadius: BorderRadius.circular(tokens.radius),
               border: Border.all(
-                color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                color: tokens.border,
+                width: tokens.borderWidth,
               ),
             ),
             child: Column(
@@ -279,10 +281,11 @@ class SiteGuardHomeScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF18181B) : Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              color: tokens.surface,
+              borderRadius: BorderRadius.circular(tokens.radius),
               border: Border.all(
-                color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                color: tokens.border,
+                width: tokens.borderWidth,
               ),
             ),
             child: Column(
@@ -371,7 +374,7 @@ class SiteGuardHomeScreen extends ConsumerWidget {
   }
 
   Widget _statCard({
-    required bool isDark,
+    required AppThemeTokens tokens,
     required IconData icon,
     required Color accent,
     required String label,
@@ -381,10 +384,11 @@ class SiteGuardHomeScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: tokens.border,
+          width: tokens.borderWidth,
         ),
       ),
       child: Column(

@@ -7,6 +7,7 @@ import '../../auto_trail/providers/auto_trail_provider.dart';
 import '../../focus_guard/providers/focus_guard_provider.dart';
 import '../../network_scanner/providers/scanner_provider.dart';
 import '../../proxy_server/providers/proxy_provider.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 import '../../web_server/providers/web_server_provider.dart';
 
 typedef NavigationCallback = void Function(int pillarIndex, [int? subIndex]);
@@ -265,12 +266,14 @@ class DashboardScreen extends StatelessWidget {
     ScannerProvider scannerProvider,
     bool isDark,
   ) {
+    final tokens = context.themeTokens;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: tokens.border,
+          width: tokens.borderWidth,
         ),
         boxShadow: [
           BoxShadow(
@@ -435,20 +438,21 @@ class DashboardScreen extends StatelessWidget {
     required Color accentColor,
     required VoidCallback onTap,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(tokens.radius),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF18181B) : Colors.white,
-            borderRadius: BorderRadius.circular(14),
+            color: tokens.surface,
+            borderRadius: BorderRadius.circular(tokens.radius),
             border: Border.all(
-              color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+              color: tokens.border,
+              width: tokens.borderWidth,
             ),
             boxShadow: [
               BoxShadow(
@@ -505,7 +509,7 @@ class DashboardScreen extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
-                      color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                      color: tokens.muted,
                       height: 1.3,
                     ),
                   ),

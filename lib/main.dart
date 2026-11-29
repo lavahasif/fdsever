@@ -35,6 +35,7 @@ import 'features/realtime/providers/realtime_provider.dart';
 import 'features/server/screens/server_hub_screen.dart';
 import 'features/settings/providers/settings_provider.dart';
 import 'features/settings/screens/settings_screen.dart';
+import 'features/theme_studio/models/theme_studio_tokens.dart';
 import 'features/theme_studio/providers/theme_studio_provider.dart';
 import 'features/theme_studio/widgets/atmosphere_texture_overlay.dart';
 import 'features/sharing/screens/sharing_hub_screen.dart';
@@ -87,48 +88,61 @@ void main() async {
     ProviderScope(
       child: MultiProvider(
         providers: [
-        ChangeNotifierProvider<CrashLogService>.value(value: crashLogService),
-        Provider<StorageService>.value(value: storageService),
-        Provider<ApkInstallService>.value(value: apkInstallService),
-        Provider<PowerService>.value(value: powerService),
-        Provider<VpnDiverterService>.value(value: vpnDiverterService),
-        ChangeNotifierProvider(create: (_) => SettingsProvider(storageService, powerService)),
-        ChangeNotifierProvider(create: (_) => NotesProvider(storageService)),
-        ChangeNotifierProvider(create: (_) => TutorialsProvider(storageService)),
-        ChangeNotifierProvider(
-          create: (ctx) => WebServerProvider(
-            webServerService,
-            ctx.read<NotesProvider>(),
-            networkService,
+          ChangeNotifierProvider<CrashLogService>.value(value: crashLogService),
+          Provider<StorageService>.value(value: storageService),
+          Provider<ApkInstallService>.value(value: apkInstallService),
+          Provider<PowerService>.value(value: powerService),
+          Provider<VpnDiverterService>.value(value: vpnDiverterService),
+          ChangeNotifierProvider(
+            create: (_) => SettingsProvider(storageService, powerService),
           ),
-        ),
-        ChangeNotifierProvider(create: (_) => ScannerProvider(networkService)),
-        ChangeNotifierProvider(
-          create: (_) => WhatsAppProvider(whatsappService, storageService),
-        ),
-        ChangeNotifierProvider(create: (_) => RealtimeProvider(socketService)),
-        ChangeNotifierProvider(
-          create: (_) => FileTransferProvider(fileTransferService, storageService),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ApkInstallerProvider(apkInstallService, networkService, powerService),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ProxyServerProvider(
-            proxyServerService,
-            networkService,
-            reverseProxyService,
-            powerService,
-            vpnDiverterService,
+          ChangeNotifierProvider(create: (_) => NotesProvider(storageService)),
+          ChangeNotifierProvider(
+            create: (_) => TutorialsProvider(storageService),
           ),
-        ),
-        ChangeNotifierProvider(create: (_) => AutoTrailProvider()),
-        ChangeNotifierProvider(create: (_) => FocusGuardProvider()),
-        ChangeNotifierProvider(create: (_) => CallRecorderProvider()),
-        ChangeNotifierProvider(create: (_) => MeetingRecorderProvider()),
-        ChangeNotifierProvider(create: (_) => MeetingScheduleProvider()),
-      ],
-      child: const FDServerApp(),
+          ChangeNotifierProvider(
+            create: (ctx) => WebServerProvider(
+              webServerService,
+              ctx.read<NotesProvider>(),
+              networkService,
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ScannerProvider(networkService),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => WhatsAppProvider(whatsappService, storageService),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => RealtimeProvider(socketService),
+          ),
+          ChangeNotifierProvider(
+            create: (_) =>
+                FileTransferProvider(fileTransferService, storageService),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ApkInstallerProvider(
+              apkInstallService,
+              networkService,
+              powerService,
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ProxyServerProvider(
+              proxyServerService,
+              networkService,
+              reverseProxyService,
+              powerService,
+              vpnDiverterService,
+            ),
+          ),
+          ChangeNotifierProvider(create: (_) => AutoTrailProvider()),
+          ChangeNotifierProvider(create: (_) => FocusGuardProvider()),
+          ChangeNotifierProvider(create: (_) => CallRecorderProvider()),
+          ChangeNotifierProvider(create: (_) => MeetingRecorderProvider()),
+          ChangeNotifierProvider(create: (_) => MeetingScheduleProvider()),
+        ],
+        child: const FDServerApp(),
       ),
     ),
   );
@@ -276,7 +290,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
     final proxy = context.watch<ProxyServerProvider>();
 
     return LayoutBuilder(
@@ -288,8 +302,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           drawer: isDesktopOrTablet
               ? null
               : Drawer(
-                  backgroundColor:
-                      isDark ? const Color(0xFF18181B) : const Color(0xFFFAFAFA),
+                  backgroundColor: tokens.surface,
                   child: SafeArea(
                     child: ResponsiveSidebar(
                       width: double.infinity,
@@ -302,8 +315,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                     ),
                   ),
                 ),
-          backgroundColor:
-              isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
+          backgroundColor: tokens.bg,
           body: SafeArea(
             bottom: false,
             child: Column(
@@ -325,7 +337,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                         ),
                       Expanded(
                         child: Container(
-                          color: isDark ? const Color(0xFF09090B) : Colors.white,
+                          color: tokens.bg,
                           child: _buildBody(),
                         ),
                       ),

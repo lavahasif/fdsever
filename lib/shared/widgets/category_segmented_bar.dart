@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../features/theme_studio/models/theme_studio_tokens.dart';
 
 class CategoryTabItem {
   final String title;
@@ -28,15 +29,16 @@ class CategorySegmentedBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : const Color(0xFFFAFAFA),
+        color: tokens.surface,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+            color: tokens.border,
+            width: tokens.borderWidth,
           ),
         ),
       ),
@@ -45,10 +47,11 @@ class CategorySegmentedBar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
-            borderRadius: BorderRadius.circular(10),
+            color: tokens.bg,
+            borderRadius: BorderRadius.circular(tokens.radius),
             border: Border.all(
-              color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+              color: tokens.border,
+              width: tokens.borderWidth,
             ),
           ),
           child: Row(
@@ -60,15 +63,13 @@ class CategorySegmentedBar extends StatelessWidget {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Material(
-                  color: isSelected
-                      ? (isDark ? const Color(0xFF27272A) : Colors.white)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(7),
+                  color: isSelected ? tokens.surface2 : Colors.transparent,
+                  borderRadius: BorderRadius.circular((tokens.radius - 2).clamp(0, 18)),
                   elevation: isSelected ? 1 : 0,
                   shadowColor: Colors.black26,
                   child: InkWell(
                     onTap: () => onTabSelected(index),
-                    borderRadius: BorderRadius.circular(7),
+                    borderRadius: BorderRadius.circular((tokens.radius - 2).clamp(0, 18)),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       child: Row(
@@ -77,9 +78,7 @@ class CategorySegmentedBar extends StatelessWidget {
                           Icon(
                             tab.icon,
                             size: 16,
-                            color: isSelected
-                                ? (isDark ? Colors.white : Colors.black87)
-                                : (isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A)),
+                            color: isSelected ? tokens.accent : tokens.muted,
                           ),
                           const SizedBox(width: 8),
                           Text(
@@ -87,9 +86,7 @@ class CategorySegmentedBar extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                              color: isSelected
-                                  ? (isDark ? Colors.white : Colors.black87)
-                                  : (isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A)),
+                              color: isSelected ? tokens.fg : tokens.muted,
                             ),
                           ),
                           if (tab.showActiveDot) ...[
@@ -108,15 +105,16 @@ class CategorySegmentedBar extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFE4E4E7),
+                                color: tokens.surface,
                                 borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: tokens.border),
                               ),
                               child: Text(
                                 tab.badgeText!,
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white : Colors.black87,
+                                  color: tokens.fg,
                                 ),
                               ),
                             ),

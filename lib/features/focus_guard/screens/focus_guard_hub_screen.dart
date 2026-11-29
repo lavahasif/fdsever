@@ -5,6 +5,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../shared/widgets/resource_telemetry_modal.dart';
 import '../../siteguard/services/siteguard_native_channel.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 import '../providers/focus_guard_provider.dart';
 import '../services/focus_guard_bridge.dart';
 import '../widgets/focus_analytics_view.dart';
@@ -132,18 +133,20 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
       });
     }
 
+    final tokens = context.themeTokens;
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
+      backgroundColor: tokens.bg,
       body: Column(
         children: [
           // Sub-bar to toggle Controls vs Insights
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF18181B) : Colors.white,
+              color: tokens.surface,
               border: Border(
                 bottom: BorderSide(
-                  color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                  color: tokens.border,
+                  width: tokens.borderWidth,
                 ),
               ),
             ),
@@ -151,15 +154,13 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
               children: [
                 Expanded(
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(tokens.radius),
                     onTap: () => setState(() => _selectedTab = 0),
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: _selectedTab == 0
-                            ? (isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7))
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
+                        color: _selectedTab == 0 ? tokens.surface2 : Colors.transparent,
+                        borderRadius: BorderRadius.circular(tokens.radius),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

@@ -6,6 +6,7 @@ import '../../core/constants/app_constants.dart';
 import '../../features/notes/providers/notes_provider.dart';
 import '../../features/proxy_server/providers/proxy_provider.dart';
 import '../../features/realtime/providers/realtime_provider.dart';
+import '../../features/theme_studio/models/theme_studio_tokens.dart';
 import '../../features/web_server/providers/web_server_provider.dart';
 
 class SidebarDestination {
@@ -160,7 +161,7 @@ class ResponsiveSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
     final webServer = context.watch<WebServerProvider>();
     final realtime = context.watch<RealtimeProvider>();
     final proxy = context.watch<ProxyServerProvider>();
@@ -169,10 +170,11 @@ class ResponsiveSidebar extends StatelessWidget {
     return Container(
       width: width,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : const Color(0xFFFAFAFA),
+        color: tokens.surface,
         border: Border(
           right: BorderSide(
-            color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+            color: tokens.border,
+            width: tokens.borderWidth,
           ),
         ),
       ),
@@ -193,7 +195,7 @@ class ResponsiveSidebar extends StatelessWidget {
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,
-                          color: isDark ? const Color(0xFF71717A) : const Color(0xFFA1A1AA),
+                          color: tokens.muted,
                         ),
                       ),
                     ),
@@ -203,7 +205,7 @@ class ResponsiveSidebar extends StatelessWidget {
                         destination: dest,
                         isSelected: dest.pillarIndex == selectedPillarIndex &&
                             (dest.subIndex == null || dest.subIndex == selectedSubIndex),
-                        isDark: isDark,
+                        tokens: tokens,
                         activeDot: (dest.pillarIndex == 1 && dest.subIndex == 0 && webServer.isRunning) ||
                             (dest.pillarIndex == 1 && dest.subIndex == 2 && (realtime.isServerRunning || realtime.isClientConnected)) ||
                             (dest.pillarIndex == 1 && dest.subIndex == 3 && proxy.isRunning),
@@ -231,17 +233,17 @@ class ResponsiveSidebar extends StatelessWidget {
                 pillarIndex: 4,
               ),
               isSelected: selectedPillarIndex == 4,
-              isDark: isDark,
+              tokens: tokens,
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              '${AppConstants.appName} v${AppConstants.appVersion}\nShadcn UI • Flutter 3.44',
+              '${AppConstants.appName} v${AppConstants.appVersion}\nTheme Studio Enabled',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10,
-                color: isDark ? const Color(0xFF71717A) : const Color(0xFFA1A1AA),
+                color: tokens.muted,
               ),
             ),
           ),
@@ -254,20 +256,18 @@ class ResponsiveSidebar extends StatelessWidget {
     required BuildContext context,
     required SidebarDestination destination,
     required bool isSelected,
-    required bool isDark,
+    required AppThemeTokens tokens,
     bool activeDot = false,
     String? badgeText,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: Material(
-        color: isSelected
-            ? (isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7))
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        color: isSelected ? tokens.surface2 : Colors.transparent,
+        borderRadius: BorderRadius.circular(tokens.radius),
         child: InkWell(
           onTap: () => onDestinationSelected(destination.pillarIndex, destination.subIndex),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(tokens.radius),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
@@ -275,9 +275,7 @@ class ResponsiveSidebar extends StatelessWidget {
                 Icon(
                   destination.icon,
                   size: 17,
-                  color: isSelected
-                      ? (isDark ? Colors.white : Colors.black87)
-                      : (isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A)),
+                  color: isSelected ? tokens.accent : tokens.muted,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -287,9 +285,7 @@ class ResponsiveSidebar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                      color: isSelected
-                          ? (isDark ? Colors.white : Colors.black87)
-                          : (isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A)),
+                      color: isSelected ? tokens.fg : tokens.muted,
                     ),
                   ),
                 ),
@@ -308,15 +304,16 @@ class ResponsiveSidebar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     margin: const EdgeInsets.only(left: 6),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFD4D4D8),
+                      color: tokens.surface2,
                       borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: tokens.border),
                     ),
                     child: Text(
                       badgeText,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: tokens.fg,
                       ),
                     ),
                   ),
