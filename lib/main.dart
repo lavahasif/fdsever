@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ConsumerWidget, ProviderScope, WidgetRef;
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -34,6 +35,8 @@ import 'features/realtime/providers/realtime_provider.dart';
 import 'features/server/screens/server_hub_screen.dart';
 import 'features/settings/providers/settings_provider.dart';
 import 'features/settings/screens/settings_screen.dart';
+import 'features/theme_studio/providers/theme_studio_provider.dart';
+import 'features/theme_studio/widgets/atmosphere_texture_overlay.dart';
 import 'features/sharing/screens/sharing_hub_screen.dart';
 import 'features/tutorials/providers/tutorials_provider.dart';
 import 'features/web_server/providers/web_server_provider.dart';
@@ -131,23 +134,32 @@ void main() async {
   );
 }
 
-class FDServerApp extends StatelessWidget {
+class FDServerApp extends ConsumerWidget {
   const FDServerApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final settingsProvider = context.watch<SettingsProvider>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final studioConfig = ref.watch(themeStudioProvider);
+    final studioShadTheme = AppTheme.fromStudio(studioConfig);
+    final studioMaterialTheme = AppTheme.materialFromStudio(studioConfig);
 
     return ShadApp(
       navigatorKey: appNavigatorKey,
       title: 'FDServer',
       debugShowCheckedModeBanner: false,
-      themeMode: settingsProvider.themeMode,
-      theme: AppTheme.lightTheme(),
-      darkTheme: AppTheme.darkTheme(),
+      themeMode: studioConfig.brightness == Brightness.light
+          ? ThemeMode.light
+          : ThemeMode.dark,
+      theme: studioShadTheme,
+      darkTheme: studioShadTheme,
+      materialThemeBuilder: (context, theme) => studioMaterialTheme,
       builder: (context, child) {
         return ScaffoldMessenger(
-          child: child ?? const SizedBox.shrink(),
+          child: AtmosphereTextureOverlay(
+            texture: studioConfig.texture,
+            brightness: studioConfig.brightness,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       home: const MainNavigationShell(),

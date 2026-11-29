@@ -169,21 +169,51 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
           isDark: isDark,
           title: 'Block Diversion Behavior',
           subtitle: 'Choose what happens immediately after SiteGuard covers the browser',
-          child: RadioGroup<SiteGuardDiversionMode>(
-            groupValue: state.diversionMode,
-            onChanged: (val) {
-              if (val != null) notifier.setDiversionMode(val);
-            },
-            child: Column(
-              children: SiteGuardDiversionMode.values.map((mode) {
-                return RadioListTile<SiteGuardDiversionMode>(
-                  contentPadding: EdgeInsets.zero,
-                  value: mode,
-                  title: Text(mode.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  subtitle: Text(mode.subtitle, style: const TextStyle(fontSize: 11.5)),
-                );
-              }).toList(),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RadioGroup<SiteGuardDiversionMode>(
+                groupValue: state.diversionMode,
+                onChanged: (val) {
+                  if (val != null) notifier.setDiversionMode(val);
+                },
+                child: Column(
+                  children: SiteGuardDiversionMode.values.map((mode) {
+                    return RadioListTile<SiteGuardDiversionMode>(
+                      contentPadding: EdgeInsets.zero,
+                      value: mode,
+                      title: Text(mode.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      subtitle: Text(mode.subtitle, style: const TextStyle(fontSize: 11.5)),
+                    );
+                  }).toList(),
+                ),
+              ),
+              if (state.diversionMode == SiteGuardDiversionMode.customVideo &&
+                  state.customVideoSource.isEmpty)
+                Container(
+                  margin: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(LucideIcons.alertTriangle, size: 15, color: Color(0xFFF59E0B)),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Pick a local video or set a Video URL below so Custom Video diversion can play.',
+                          style: TextStyle(fontSize: 11.5, color: Color(0xFFFDE68A)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
 

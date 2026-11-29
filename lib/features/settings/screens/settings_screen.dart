@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../core/services/crash_log_service.dart';
 import '../../diagnostics/screens/crash_logs_screen.dart';
+import '../../theme_studio/screens/theme_studio_screen.dart';
 import '../providers/settings_provider.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -327,6 +328,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                 ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // Theme Studio Launcher Card
+          ShadCard(
+            title: const Text('Theme Studio'),
+            description: const Text('5 curated aesthetic presets, 8 semantic color tokens, font pairings, surface textures & JSON export/import.'),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: ShadButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ThemeStudioScreen()),
+                  );
+                },
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.palette, size: 15),
+                    SizedBox(width: 8),
+                    Text('Open Theme Studio'),
+                  ],
+                ),
               ),
             ),
           ),

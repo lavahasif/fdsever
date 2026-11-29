@@ -316,7 +316,7 @@ class OperaGuardService : AccessibilityService() {
     private fun extractCurrentHost(root: AccessibilityNodeInfo): String? {
         // 1. Primary: configurable view ID lookup, prioritizing IDs for the active browser package
         val rootPkg = root.packageName?.toString()
-        val allViewIds = SiteGuardPrefs.getUrlFieldIds(this)
+        val allViewIds = (SiteGuardPrefs.getUrlFieldIds(this) + SiteGuardPrefs.DEFAULT_URL_FIELD_IDS).distinct()
         val viewIds = if (rootPkg != null) {
             val matchingPkg = allViewIds.filter { it.startsWith("$rootPkg:") }
             if (matchingPkg.isNotEmpty()) matchingPkg else allViewIds

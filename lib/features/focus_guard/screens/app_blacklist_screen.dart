@@ -214,7 +214,7 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'These apps will be blocked and kicked to home whenever Focus Lock is active.',
+              'Blocked apps are stopped immediately. Unblocked apps are strictly capped at 10 minutes per 1-hour window (and require 50 Dhikr to unblock).',
               style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA)),
             ),
             const SizedBox(height: 12),
