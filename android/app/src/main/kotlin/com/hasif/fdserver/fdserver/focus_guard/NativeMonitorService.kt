@@ -136,7 +136,9 @@ class NativeMonitorService : Service() {
             NativeMonitorBridge.safeSetBlockedPackages(packages)
 
             if (NativeMonitorBridge.isLoaded()) {
-                NativeMonitorBridge.nativeSetStrictMode(FocusAccessibilityService.isStrictActive)
+                val shouldEnforceStrict = FocusAccessibilityService.isStrictActive ||
+                    (FocusAccessibilityService.hourlyBudgetMinutes <= 0 && packages.isNotEmpty())
+                NativeMonitorBridge.nativeSetStrictMode(shouldEnforceStrict)
                 NativeMonitorBridge.nativeSetPollInterval(800)
             }
         } catch (e: Exception) {

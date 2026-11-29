@@ -3,6 +3,7 @@ package com.hasif.fdserver.fdserver.siteguard
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityManager
+import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -257,7 +258,25 @@ class OperaGuardService : AccessibilityService() {
                 return
             }
 
-            val detectedHost = extractCurrentHost(root)
+            var detectedHost = extractCurrentHost(root)
+            if (detectedHost == null) {
+                // Check other interactive application windows (e.g. when a browser popup/keyboard is focused)
+                val windowList = try { windows } catch (_: Throwable) { null }
+                if (windowList != null) {
+                    for (win in windowList) {
+                        val winRoot = try { win.root } catch (_: Throwable) { null } ?: continue
+                        try {
+                            val winPkg = winRoot.packageName?.toString()
+                            if (winPkg in SiteGuardPrefs.OPERA_PACKAGES) {
+                                detectedHost = extractCurrentHost(winRoot)
+                                if (detectedHost != null) break
+                            }
+                        } finally {
+                            safeRecycle(winRoot)
+                        }
+                    }
+                }
+            }
             if (detectedHost == null) {
                 return
             }
@@ -314,8 +333,8 @@ class OperaGuardService : AccessibilityService() {
 
             try {
                 for (node in nodes) {
-                    val text = node.text
-                    val host = DomainMatcher.extractDomainFromText(text)
+                    val host = DomainMatcher.extractDomainFromText(node.text)
+                        ?: DomainMatcher.extractDomainFromText(node.contentDescription)
                     if (host != null) {
                         return host
                     }
@@ -356,6 +375,7 @@ class OperaGuardService : AccessibilityService() {
 
         if (isLikelyAddressBar) {
             val host = DomainMatcher.extractDomainFromText(node.text)
+                ?: DomainMatcher.extractDomainFromText(node.contentDescription)
             if (host != null) return host
         }
 
@@ -466,10 +486,30 @@ class OperaGuardService : AccessibilityService() {
                 action = ACTION_SITEGUARD_DIVERT
                 putExtra(EXTRA_DIVERSION_MODE, mode)
                 putExtra(EXTRA_BLOCKED_DOMAIN, blockedDomain)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+                )
             }
-            startActivity(intent)
+            val pending = PendingIntent.getActivity(
+                this,
+                7420,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            pending.send()
         } catch (_: Throwable) {
+            try {
+                val fallback = Intent(this, MainActivity::class.java).apply {
+                    action = ACTION_SITEGUARD_DIVERT
+                    putExtra(EXTRA_DIVERSION_MODE, mode)
+                    putExtra(EXTRA_BLOCKED_DOMAIN, blockedDomain)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                startActivity(fallback)
+            } catch (_: Throwable) {
+            }
         }
     }
 

@@ -201,10 +201,16 @@ class FocusGuardProvider extends ChangeNotifier {
         .map((a) => a.packageName)
         .toSet()
         .toList();
+    final unblockedPkgs = _blockedApps
+        .where((a) => !a.isBlocked)
+        .map((a) => a.packageName)
+        .toSet()
+        .toList();
     final isScheduleActive = isScheduleCurrentlyActive;
     final isStrict = _isLockActive || isScheduleActive;
     await FocusGuardBridge.syncConfig(
       blockedPackages: activePkgs,
+      unblockedPackages: unblockedPkgs,
       blockShorts: _blockShortsAndReels,
       isStrict: isStrict,
       hourlyBudgetMinutes: isScheduleActive ? 0 : _hourlyBudgetMinutes,
@@ -595,8 +601,10 @@ class FocusGuardProvider extends ChangeNotifier {
     }
 
     final activePkgs = _blockedApps.where((a) => a.isBlocked).map((a) => a.packageName).toList();
+    final unblockedPkgs = _blockedApps.where((a) => !a.isBlocked).map((a) => a.packageName).toList();
     final success = await FocusGuardBridge.startFocusLock(
       blockedPackages: activePkgs,
+      unblockedPackages: unblockedPkgs,
       blockShorts: _blockShortsAndReels,
       hourlyBudgetMinutes: _hourlyBudgetMinutes,
     );

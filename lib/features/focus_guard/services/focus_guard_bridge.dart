@@ -108,6 +108,7 @@ class FocusGuardBridge {
 
   static Future<bool> syncConfig({
     required List<String> blockedPackages,
+    List<String> unblockedPackages = const [],
     required bool blockShorts,
     bool? isStrict,
     int? hourlyBudgetMinutes,
@@ -116,9 +117,10 @@ class FocusGuardBridge {
     try {
       final res = await _channel.invokeMethod<bool>('syncConfig', {
         'blockedPackages': blockedPackages,
+        'unblockedPackages': unblockedPackages,
         'blockShorts': blockShorts,
-        if (isStrict != null) 'isStrict': isStrict,
-        if (hourlyBudgetMinutes != null) 'hourlyBudgetMinutes': hourlyBudgetMinutes,
+        'isStrict': ?isStrict,
+        'hourlyBudgetMinutes': ?hourlyBudgetMinutes,
       });
       return res ?? false;
     } catch (e) {
@@ -140,6 +142,7 @@ class FocusGuardBridge {
 
   static Future<bool> startFocusLock({
     required List<String> blockedPackages,
+    List<String> unblockedPackages = const [],
     bool blockShorts = true,
     int? hourlyBudgetMinutes,
   }) async {
@@ -147,8 +150,9 @@ class FocusGuardBridge {
     try {
       final res = await _channel.invokeMethod<bool>('startFocusLock', {
         'blockedPackages': blockedPackages,
+        'unblockedPackages': unblockedPackages,
         'blockShorts': blockShorts,
-        if (hourlyBudgetMinutes != null) 'hourlyBudgetMinutes': hourlyBudgetMinutes,
+        'hourlyBudgetMinutes': ?hourlyBudgetMinutes,
       });
       return res ?? false;
     } catch (e) {

@@ -41,8 +41,10 @@ class FocusAccessibilityService : AccessibilityService() {
         private const val KEY_IS_ACTIVE = "focus_guard_active"
         private const val KEY_BLOCK_SHORTS = "focus_guard_block_shorts"
         private const val KEY_BLOCKED_PACKAGES = "focus_guard_blocked_packages"
+        private const val KEY_UNBLOCKED_PACKAGES = "focus_guard_unblocked_packages"
         private const val KEY_TEMPTATIONS_BLOCKED = "focus_guard_temptations_blocked"
         private const val KEY_HOURLY_BUDGET = "focus_guard_hourly_budget"
+        private const val UNBLOCKED_HOURLY_LIMIT_MS = 10 * 60_000L // 10 minutes max per 1 hour for unblocked apps
         var hourlyBudgetMinutes: Int = 5 // 0 = strict instant block, 5 = 5m/hr, 10 = 10m/hr
 
         // Track foreground usage in rolling 1-hour window: pkg -> (timestampMs, durationMs)
@@ -131,6 +133,9 @@ class FocusAccessibilityService : AccessibilityService() {
             "com.twitter.android",
             "com.snapchat.android"
         )
+        var unblockedPackages: MutableSet<String> = mutableSetOf(
+            "com.reddit.frontpage"
+        )
 
         var listener: ((packageName: String, reason: String) -> Unit)? = null
 
@@ -143,6 +148,7 @@ class FocusAccessibilityService : AccessibilityService() {
                 .putBoolean(KEY_BLOCK_SHORTS, blockShortsAndReels)
                 .putInt(KEY_HOURLY_BUDGET, hourlyBudgetMinutes)
                 .putStringSet(KEY_BLOCKED_PACKAGES, blockedPackages)
+                .putStringSet(KEY_UNBLOCKED_PACKAGES, unblockedPackages)
                 .apply()
             saveUsageHistory(context)
         }
@@ -155,6 +161,10 @@ class FocusAccessibilityService : AccessibilityService() {
             val savedPkgs = prefs.getStringSet(KEY_BLOCKED_PACKAGES, null)
             if (savedPkgs != null) {
                 blockedPackages = savedPkgs.toMutableSet()
+            }
+            val savedUnblocked = prefs.getStringSet(KEY_UNBLOCKED_PACKAGES, null)
+            if (savedUnblocked != null) {
+                unblockedPackages = savedUnblocked.toMutableSet()
             }
             loadUsageHistory(context)
         }
@@ -329,7 +339,71 @@ class FocusAccessibilityService : AccessibilityService() {
         }, 250L)
     }
 
+    private var unblockedWatcherPkg: String? = null
+    private var unblockedWatcherRunning: Boolean = false
+
+    private val unblockedWatcherRunnable = object : Runnable {
+        override fun run() {
+            if (!unblockedWatcherRunning) return
+            val targetPkg = unblockedWatcherPkg ?: run {
+                stopUnblockedQuotaWatcher()
+                return
+            }
+
+            val root = try { rootInActiveWindow } catch (_: Throwable) { null }
+            val currentPkg = root?.packageName?.toString()
+            if (root != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                @Suppress("DEPRECATION")
+                try { root.recycle() } catch (_: Throwable) {}
+            }
+
+            if (currentPkg == targetPkg || activeForegroundPkg == targetPkg) {
+                val elapsedCurrent = if (activePkgStartTime > 0L) {
+                    SystemClock.elapsedRealtime() - activePkgStartTime
+                } else 0L
+                val totalUsedMs = getUsageInLastHourMs(targetPkg) + elapsedCurrent
+                if (totalUsedMs >= UNBLOCKED_HOURLY_LIMIT_MS) {
+                    if (elapsedCurrent > 500L) {
+                        recordUsage(this@FocusAccessibilityService, targetPkg, elapsedCurrent)
+                        activePkgStartTime = SystemClock.elapsedRealtime()
+                    }
+                    stopUnblockedQuotaWatcher()
+                    killUnblockedAppAtQuota(targetPkg)
+                    return
+                }
+                enforcementHandler.postDelayed(this, 5_000L)
+            } else {
+                stopUnblockedQuotaWatcher()
+            }
+        }
+    }
+
+    private fun startUnblockedQuotaWatcher(pkg: String) {
+        if (unblockedWatcherRunning && unblockedWatcherPkg == pkg) return
+        unblockedWatcherPkg = pkg
+        unblockedWatcherRunning = true
+        enforcementHandler.removeCallbacks(unblockedWatcherRunnable)
+        enforcementHandler.postDelayed(unblockedWatcherRunnable, 5_000L)
+    }
+
+    private fun stopUnblockedQuotaWatcher() {
+        unblockedWatcherRunning = false
+        unblockedWatcherPkg = null
+        enforcementHandler.removeCallbacks(unblockedWatcherRunnable)
+    }
+
+    private fun killUnblockedAppAtQuota(pkg: String) {
+        Log.i(TAG, "Unblocked app $pkg reached 10-min/hour limit -> closing")
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        try {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            am?.killBackgroundProcesses(pkg)
+        } catch (_: Throwable) {}
+        triggerIntervention(pkg, "unblocked_hourly_limit_10m")
+    }
+
     private fun stopEnforcement() {
+        stopUnblockedQuotaWatcher()
         enforcementRunning = false
         currentlyBlockedPkg = null
         consecutiveHomeActions = 0
@@ -367,11 +441,12 @@ class FocusAccessibilityService : AccessibilityService() {
      * Feature #23: Dynamically set packageNames filter on the service info.
      * Only receives events from blocked packages + YouTube + Instagram + TikTok + Twitter.
      */
-    private fun refreshPackageFilter(info: AccessibilityServiceInfo? = null) {
+    fun refreshPackageFilter(info: AccessibilityServiceInfo? = null) {
         try {
             val si = info ?: (serviceInfo ?: return)
             val pkgs = mutableSetOf<String>()
             pkgs.addAll(blockedPackages)
+            pkgs.addAll(unblockedPackages)
             // Always monitor YouTube for the 10-minute continuous watch auto-kill (even when unblocked)
             pkgs.addAll(YOUTUBE_PACKAGES)
             // Always monitor Shorts/Reels host apps even if not in blocked list
@@ -501,6 +576,7 @@ class FocusAccessibilityService : AccessibilityService() {
         }
 
         val isBlockedPkg = blockedPackages.contains(packageName)
+        val isUnblockedPkg = !isBlockedPkg && unblockedPackages.contains(packageName)
 
         // 1. Blacklisted Apps (Strict mode OR Quota enforcement: 0m, 5m, or 10m in 1 hour)
         if (isBlockedPkg) {
@@ -518,6 +594,20 @@ class FocusAccessibilityService : AccessibilityService() {
                     triggerIntervention(packageName, "hourly_quota_exceeded")
                     return
                 }
+            }
+        } else if (isUnblockedPkg) {
+            // Unblocked apps are strictly capped at 10 minutes per rolling 1-hour window
+            val elapsedCurrent = nowRealtime - activePkgStartTime
+            val totalUsedMs = getUsageInLastHourMs(packageName) + elapsedCurrent
+            if (totalUsedMs >= UNBLOCKED_HOURLY_LIMIT_MS) {
+                if (elapsedCurrent > 500L) {
+                    recordUsage(this, packageName, elapsedCurrent)
+                    activePkgStartTime = nowRealtime
+                }
+                killUnblockedAppAtQuota(packageName)
+                return
+            } else {
+                startUnblockedQuotaWatcher(packageName)
             }
         }
 

@@ -514,11 +514,15 @@ class MainActivity : FlutterActivity() {
                 "syncConfig" -> {
                     try {
                         val pkgs = call.argument<List<String>>("blockedPackages")
+                        val unblockedPkgs = call.argument<List<String>>("unblockedPackages")
                         val blockShorts = call.argument<Boolean>("blockShorts") ?: true
                         val isStrict = call.argument<Boolean>("isStrict") ?: FocusAccessibilityService.isStrictActive
                         val hourlyBudget = call.argument<Int>("hourlyBudgetMinutes")
                         if (pkgs != null) {
                             FocusAccessibilityService.blockedPackages = pkgs.toMutableSet()
+                        }
+                        if (unblockedPkgs != null) {
+                            FocusAccessibilityService.unblockedPackages = unblockedPkgs.toMutableSet()
                         }
                         if (hourlyBudget != null) {
                             FocusAccessibilityService.hourlyBudgetMinutes = hourlyBudget
@@ -526,15 +530,20 @@ class MainActivity : FlutterActivity() {
                         FocusAccessibilityService.blockShortsAndReels = blockShorts
                         FocusAccessibilityService.isStrictActive = isStrict
                         FocusAccessibilityService.saveConfig(this)
+                        FocusAccessibilityService.instance?.refreshPackageFilter()
+
+                        val shouldEnforceStrict = isStrict ||
+                            (FocusAccessibilityService.hourlyBudgetMinutes <= 0 &&
+                                FocusAccessibilityService.blockedPackages.isNotEmpty())
 
                         // Dual engine: Sync config to NDK engine
                         NativeMonitorBridge.safeSetBlockedPackages(FocusAccessibilityService.blockedPackages)
                         if (NativeMonitorBridge.isLoaded()) {
-                            try { NativeMonitorBridge.nativeSetStrictMode(isStrict) } catch (_: Throwable) {}
+                            try { NativeMonitorBridge.nativeSetStrictMode(shouldEnforceStrict) } catch (_: Throwable) {}
                         }
 
-                        // Auto-start NDK monitor service if accessibility is OFF and strict lock is active
-                        if (!FocusAccessibilityService.isServiceRunning() && isStrict) {
+                        // Auto-start NDK monitor service if accessibility is OFF and strict/0m blocking is active
+                        if (!FocusAccessibilityService.isServiceRunning() && shouldEnforceStrict) {
                             try {
                                 val serviceIntent = Intent(this, NativeMonitorService::class.java).apply {
                                     action = NativeMonitorService.ACTION_START
@@ -571,10 +580,14 @@ class MainActivity : FlutterActivity() {
                 "startFocusLock" -> {
                     try {
                         val pkgs = call.argument<List<String>>("blockedPackages")
+                        val unblockedPkgs = call.argument<List<String>>("unblockedPackages")
                         val blockShorts = call.argument<Boolean>("blockShorts") ?: true
                         val hourlyBudget = call.argument<Int>("hourlyBudgetMinutes")
                         if (pkgs != null) {
                             FocusAccessibilityService.blockedPackages = pkgs.toMutableSet()
+                        }
+                        if (unblockedPkgs != null) {
+                            FocusAccessibilityService.unblockedPackages = unblockedPkgs.toMutableSet()
                         }
                         if (hourlyBudget != null) {
                             FocusAccessibilityService.hourlyBudgetMinutes = hourlyBudget
@@ -582,6 +595,7 @@ class MainActivity : FlutterActivity() {
                         FocusAccessibilityService.blockShortsAndReels = blockShorts
                         FocusAccessibilityService.isStrictActive = true
                         FocusAccessibilityService.saveConfig(this)
+                        FocusAccessibilityService.instance?.refreshPackageFilter()
 
                         // Dual engine: Sync packages & start NDK monitor
                         NativeMonitorBridge.safeSetBlockedPackages(FocusAccessibilityService.blockedPackages)
