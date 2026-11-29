@@ -29,6 +29,7 @@ import io.flutter.plugin.common.MethodChannel
 import com.hasif.fdserver.fdserver.audit.AuditTrailDb
 import com.hasif.fdserver.fdserver.focus_guard.FocusSensorMonitor
 import com.hasif.fdserver.fdserver.focus_guard.GeofenceFocusManager
+import com.hasif.fdserver.fdserver.siteguard.SiteGuardBridge
 import org.json.JSONObject
 import java.io.File
 
@@ -57,6 +58,7 @@ class MainActivity : FlutterActivity() {
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var isScreenKeepOn: Boolean = false
+    private val siteGuardBridge: SiteGuardBridge by lazy { SiteGuardBridge(this) }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +88,7 @@ class MainActivity : FlutterActivity() {
 
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
+        if (siteGuardBridge.handleDiversionIntent(intent)) return
         val action = intent.getStringExtra("action") ?: intent.action
         if (action == "start_vpn" || action == "com.hasif.fdserver.START_VPN") {
             val host = intent.getStringExtra("host") ?: "10.225.138.58"
@@ -1334,6 +1337,9 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        // ── SiteGuard (Opera Website Blocker) Channel ───────────────────────
+        siteGuardBridge.attach(flutterEngine)
     }
 
     private fun isAccessibilityServiceEnabled(context: Context): Boolean {
@@ -1351,6 +1357,9 @@ class MainActivity : FlutterActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (siteGuardBridge.handleActivityResult(requestCode, resultCode)) {
+            return
+        }
         if (requestCode == VPN_REQUEST_CODE) {
             // If we launched a permission request for startVpn, handle pending args
             if (resultCode == RESULT_OK) {
@@ -1395,6 +1404,9 @@ class MainActivity : FlutterActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (siteGuardBridge.handlePermissionsResult(requestCode, grantResults)) {
+            return
+        }
         if (requestCode == CALL_RECORDER_PERM_REQUEST_CODE) {
             val audioGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
             val phoneGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED

@@ -11,6 +11,7 @@ import '../../meeting_recorder/providers/meeting_recorder_provider.dart';
 import '../../meeting_recorder/screens/meeting_hub_screen.dart';
 import '../../focus_guard/providers/focus_guard_provider.dart';
 import '../../focus_guard/screens/focus_guard_hub_screen.dart';
+import '../../siteguard/screens/siteguard_shell_screen.dart';
 import '../../notes/providers/notes_provider.dart';
 import '../../notes/screens/notes_screen.dart';
 import '../../tutorials/providers/tutorials_provider.dart';
@@ -89,10 +90,17 @@ class _WorkspaceHubScreenState extends State<WorkspaceHubScreen> {
                 : (meetingRecorder.recordings.isNotEmpty ? '${meetingRecorder.recordings.length}' : null)),
         showActiveDot: meetingRecorder.isRecording,
       ),
+      const CategoryTabItem(
+        title: 'SiteGuard',
+        icon: LucideIcons.globeLock,
+      ),
     ];
 
     Widget body;
     switch (_selectedSubIndex) {
+      case 6:
+        body = const SiteGuardShellScreen();
+        break;
       case 5:
         body = const MeetingHubScreen();
         break;

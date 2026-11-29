@@ -2,6 +2,7 @@ package com.hasif.fdserver.fdserver.focus_guard
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -28,6 +29,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.hasif.fdserver.fdserver.MainActivity
 import com.hasif.fdserver.fdserver.audit.AuditTrailDb
+import com.hasif.fdserver.fdserver.siteguard.CustomVideoPlayerActivity
+import com.hasif.fdserver.fdserver.siteguard.SiteGuardPrefs
 
 class FocusAccessibilityService : AccessibilityService() {
 
@@ -234,6 +237,98 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
+    private val YOUTUBE_PACKAGES = setOf(
+        "com.google.android.youtube",
+        "app.revanced.android.youtube",
+        "com.google.android.youtube.tv"
+    )
+    private var ytAppWatchStartMs: Long = 0L
+    private var ytAppLastSeenMs: Long = 0L
+    private var ytAppActivePkg: String? = null
+    private var ytAppWatcherRunning: Boolean = false
+
+    private val ytAppWatcherRunnable = object : Runnable {
+        override fun run() {
+            if (!ytAppWatcherRunning) return
+            if (!SiteGuardPrefs.isYoutubeAutoKillEnabled(this@FocusAccessibilityService)) {
+                stopYoutubeAppWatcher()
+                return
+            }
+
+            val root = try { rootInActiveWindow } catch (_: Throwable) { null }
+            val currentPkg = root?.packageName?.toString()
+            if (root != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                @Suppress("DEPRECATION")
+                try { root.recycle() } catch (_: Throwable) {}
+            }
+
+            val now = System.currentTimeMillis()
+            if (currentPkg != null && currentPkg in YOUTUBE_PACKAGES) {
+                ytAppLastSeenMs = now
+                ytAppActivePkg = currentPkg
+                val limitMs = SiteGuardPrefs.getYoutubeAutoKillMinutes(this@FocusAccessibilityService) * 60_000L
+                if (ytAppWatchStartMs > 0L && (now - ytAppWatchStartMs) >= limitMs) {
+                    val pkgToKill = ytAppActivePkg ?: "com.google.android.youtube"
+                    stopYoutubeAppWatcher()
+                    killYoutubeWithoutAsking(pkgToKill)
+                    return
+                }
+            } else if (now - ytAppLastSeenMs > 60_000L) {
+                // Left YouTube for over 1 minute -> reset continuous watch timer
+                stopYoutubeAppWatcher()
+                return
+            }
+
+            enforcementHandler.postDelayed(this, 5_000L)
+        }
+    }
+
+    private fun startOrTouchYoutubeAppWatcher(pkg: String) {
+        if (!SiteGuardPrefs.isYoutubeAutoKillEnabled(this)) return
+        val now = System.currentTimeMillis()
+        if (!ytAppWatcherRunning) {
+            ytAppWatchStartMs = now
+            ytAppLastSeenMs = now
+            ytAppActivePkg = pkg
+            ytAppWatcherRunning = true
+            enforcementHandler.postDelayed(ytAppWatcherRunnable, 5_000L)
+        } else {
+            ytAppLastSeenMs = now
+            ytAppActivePkg = pkg
+        }
+    }
+
+    private fun stopYoutubeAppWatcher() {
+        ytAppWatcherRunning = false
+        ytAppWatchStartMs = 0L
+        ytAppLastSeenMs = 0L
+        ytAppActivePkg = null
+        enforcementHandler.removeCallbacks(ytAppWatcherRunnable)
+    }
+
+    /**
+     * Immediately stops, closes, and destroys YouTube without asking after 10 continuous minutes,
+     * even if YouTube is unblocked.
+     */
+    private fun killYoutubeWithoutAsking(pkg: String) {
+        Log.i(TAG, "YouTube 10-min continuous watch limit reached -> closing & destroying $pkg")
+        incrementTemptationsCount(this)
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        enforcementHandler.postDelayed({
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            try {
+                val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+                YOUTUBE_PACKAGES.forEach { ytPkg ->
+                    try { am?.killBackgroundProcesses(ytPkg) } catch (_: Throwable) {}
+                }
+                am?.killBackgroundProcesses(pkg)
+            } catch (_: Throwable) {
+            }
+            // If user configured a custom diversion video, play it immediately
+            CustomVideoPlayerActivity.launch(this, "YouTube 10-Min Limit Reached")
+        }, 250L)
+    }
+
     private fun stopEnforcement() {
         enforcementRunning = false
         currentlyBlockedPkg = null
@@ -277,11 +372,10 @@ class FocusAccessibilityService : AccessibilityService() {
             val si = info ?: (serviceInfo ?: return)
             val pkgs = mutableSetOf<String>()
             pkgs.addAll(blockedPackages)
+            // Always monitor YouTube for the 10-minute continuous watch auto-kill (even when unblocked)
+            pkgs.addAll(YOUTUBE_PACKAGES)
             // Always monitor Shorts/Reels host apps even if not in blocked list
             if (blockShortsAndReels) {
-                pkgs.add("com.google.android.youtube")
-                pkgs.add("app.revanced.android.youtube")
-                pkgs.add("com.google.android.youtube.tv")
                 pkgs.add("com.instagram.android")
                 pkgs.add("com.zhiliaoapp.musically")   // TikTok (Feature #24)
                 pkgs.add("com.ss.android.ugc.trill")    // TikTok (Feature #24)
@@ -319,6 +413,19 @@ class FocusAccessibilityService : AccessibilityService() {
         }
 
         val packageName = event.packageName?.toString() ?: return
+
+        // Always track continuous YouTube app watching (10-min auto-kill even when unblocked)
+        if (packageName in YOUTUBE_PACKAGES) {
+            startOrTouchYoutubeAppWatcher(packageName)
+        }
+
+        // Never intercept or block while CustomVideoPlayerActivity is playing
+        if (CustomVideoPlayerActivity.isRunning.get() ||
+            (System.currentTimeMillis() - CustomVideoPlayerActivity.lastClosedAtMs) < 3_000L
+        ) {
+            stopEnforcement()
+            return
+        }
 
         // Feature #68: Emergency Distress Bypass check
         if (FocusSensorMonitor.getInstance(this).isEmergencyBypassActive()) {

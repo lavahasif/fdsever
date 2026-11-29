@@ -36,6 +36,9 @@
     <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION"/>
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES"/>
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
         tools:ignore="ProtectedPermissions"/>
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
@@ -176,6 +179,54 @@
             </intent-filter>
         </receiver>
 
+        <!-- SiteGuard: Multi-Browser Website Blocker Accessibility Service -->
+        <service
+            android:name=".siteguard.OperaGuardService"
+            android:label="SiteGuard Browser Blocker"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/opera_guard_accessibility_config" />
+        </service>
+
+        <!-- SiteGuard: Optional Local DNS Filtering VPN Service (off by default) -->
+        <service
+            android:name=".siteguard.SiteGuardDnsVpnService"
+            android:label="SiteGuard DNS Shield"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local on-device DNS filtering for user-configured blocked websites" />
+        </service>
+
+        <!-- SiteGuard: Boot receiver to re-schedule health checks and status warnings -->
+        <receiver
+            android:name=".siteguard.SiteGuardBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- SiteGuard: Full-screen Custom Video Player for Blocked App / URL Diversion -->
+        <activity
+            android:name=".siteguard.CustomVideoPlayerActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+
         <meta-data android:name="flutterEmbedding" android:value="2"/>
     </application>
 
@@ -196,5 +247,30 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />
         </intent>
+        <!-- SiteGuard: Package visibility for supported browsers on Android 11+ -->
+        <package android:name="com.opera.browser" />
+        <package android:name="com.opera.browser.beta" />
+        <package android:name="com.opera.gx" />
+        <package android:name="com.opera.mini.native" />
+        <package android:name="com.opera.mini.native.beta" />
+        <package android:name="com.android.chrome" />
+        <package android:name="com.chrome.beta" />
+        <package android:name="com.chrome.dev" />
+        <package android:name="com.chrome.canary" />
+        <package android:name="com.sec.android.app.sbrowser" />
+        <package android:name="com.sec.android.app.sbrowser.beta" />
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="org.mozilla.firefox_beta" />
+        <package android:name="org.mozilla.focus" />
+        <package android:name="com.brave.browser" />
+        <package android:name="com.microsoft.emmx" />
+        <package android:name="com.duckduckgo.mobile.android" />
+        <package android:name="com.vivaldi.browser" />
+        <package android:name="com.kiwibrowser.browser" />
+        <package android:name="com.yandex.browser" />
+        <package android:name="com.UCMobile.intl" />
+        <package android:name="mark.via.gp" />
+        <package android:name="com.mi.globalbrowser" />
+        <package android:name="com.android.browser" />
     </queries>
 </manifest>

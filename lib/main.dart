@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -80,8 +81,9 @@ void main() async {
   socketService.apkInstallService = apkInstallService;
 
   runApp(
-    MultiProvider(
-      providers: [
+    ProviderScope(
+      child: MultiProvider(
+        providers: [
         ChangeNotifierProvider<CrashLogService>.value(value: crashLogService),
         Provider<StorageService>.value(value: storageService),
         Provider<ApkInstallService>.value(value: apkInstallService),
@@ -124,6 +126,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => MeetingScheduleProvider()),
       ],
       child: const FDServerApp(),
+      ),
     ),
   );
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../providers/focus_guard_provider.dart';
+import 'prayer_intervention_screen.dart';
 
 class AppBlacklistScreen extends StatefulWidget {
   const AppBlacklistScreen({super.key});
@@ -34,6 +35,37 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
     _customPkgController.dispose();
     _customNameController.dispose();
     super.dispose();
+  }
+
+  static const int _unblockRequiredDhikrCount = 50;
+
+  Future<void> _requestUnblockWithDhikr(
+    BuildContext context,
+    FocusGuardProvider provider,
+    String packageName,
+    String appName,
+  ) async {
+    final unlocked = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PrayerInterventionScreen(
+          blockedPackage: packageName,
+          targetAppName: appName,
+          blockReason: 'unblock_app',
+          isUnblockChallenge: true,
+          requiredDhikrCount: _unblockRequiredDhikrCount,
+        ),
+      ),
+    );
+
+    if (unlocked == true && context.mounted) {
+      provider.toggleAppBlocked(packageName);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$appName unblocked after completing $_unblockRequiredDhikrCount Dhikr.'),
+          backgroundColor: const Color(0xFF059669),
+        ),
+      );
+    }
   }
 
   void _showAddCustomDialog(BuildContext context, FocusGuardProvider provider) {
@@ -222,7 +254,13 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
                     Switch(
                       value: app.isBlocked,
                       activeThumbColor: const Color(0xFFEF4444),
-                      onChanged: (val) => provider.toggleAppBlocked(app.packageName),
+                      onChanged: (val) {
+                        if (!val && app.isBlocked) {
+                          _requestUnblockWithDhikr(context, provider, app.packageName, app.appName);
+                        } else {
+                          provider.toggleAppBlocked(app.packageName);
+                        }
+                      },
                     ),
                   ],
                 ),
@@ -318,7 +356,12 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
                         TextButton(
                           onPressed: () {
                             if (isAlreadyBlocked) {
-                              provider.toggleAppBlocked(pkg);
+                              _requestUnblockWithDhikr(
+                                context,
+                                provider,
+                                pkg,
+                                name.isNotEmpty ? name : pkg,
+                              );
                             } else {
                               provider.addCustomApp(pkg, name);
                             }

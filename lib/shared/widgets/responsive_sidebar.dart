@@ -148,6 +148,12 @@ class ResponsiveSidebar extends StatelessWidget {
           pillarIndex: 3,
           subIndex: 4,
         ),
+        SidebarDestination(
+          title: 'SiteGuard',
+          icon: LucideIcons.globeLock,
+          pillarIndex: 3,
+          subIndex: 6,
+        ),
       ],
     ),
   ];

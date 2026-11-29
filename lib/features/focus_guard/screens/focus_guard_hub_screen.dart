@@ -1,8 +1,10 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../shared/widgets/resource_telemetry_modal.dart';
+import '../../siteguard/services/siteguard_native_channel.dart';
 import '../providers/focus_guard_provider.dart';
 import '../services/focus_guard_bridge.dart';
 import '../widgets/focus_analytics_view.dart';
@@ -1046,11 +1048,92 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    _buildDiversionOption(provider, 'video', '🎬 Video Boost', 'High-Energy Pep'),
+                    _buildDiversionOption(provider, 'video', '🎬 Custom Video', 'Play Local Video / URL'),
                   ],
                 ),
               ],
             ),
+            if (provider.diversionType == 'video') ...[
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1F1630),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.45)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(LucideIcons.video, color: Color(0xFFA78BFA), size: 16),
+                        SizedBox(width: 8),
+                        Text(
+                          'Custom Diversion Video',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Plays automatically when you open a blocked app, blocked URL, or hit the 10-min YouTube limit.',
+                      style: TextStyle(fontSize: 11, color: Color(0xFFD4D4D8)),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF7C3AED),
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            final files = await FilePicker.pickFiles(type: FileType.video);
+                            final file = files.firstOrNull;
+                            if (file?.path != null && file!.path!.isNotEmpty) {
+                              await SiteGuardNativeChannel().setCustomVideoConfig(
+                                source: file.path!,
+                                label: file.name,
+                              );
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Custom video saved: ${file.name}')),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(LucideIcons.folderOpen, size: 14),
+                          label: const Text('Pick Local Video', style: TextStyle(fontSize: 12)),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFDDD6FE),
+                            side: const BorderSide(color: Color(0xFF8B5CF6)),
+                          ),
+                          onPressed: () async {
+                            final ok = await SiteGuardNativeChannel().playCustomVideo(
+                              reason: 'Custom Video Preview',
+                              isPreview: true,
+                            );
+                            if (!ok && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Pick a video file first (or set a URL in SiteGuard Settings).')),
+                              );
+                            }
+                          },
+                          icon: const Icon(LucideIcons.play, size: 14),
+                          label: const Text('Test Play', style: TextStyle(fontSize: 12)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (provider.diversionType == 'prayer') ...[
               const SizedBox(height: 16),
               Container(

@@ -5,12 +5,16 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import com.hasif.fdserver.fdserver.siteguard.SiteGuardHealthWorker
+import com.hasif.fdserver.fdserver.siteguard.SiteGuardNotificationHelper
 
 class FDServerApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
         createNotificationChannels(this)
+        SiteGuardNotificationHelper.ensureChannels(this)
+        SiteGuardHealthWorker.schedule(this)
     }
 
     companion object {

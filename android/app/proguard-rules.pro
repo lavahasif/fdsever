@@ -30,6 +30,28 @@
     public <fields>;
 }
 
+# Preserve SiteGuard Opera Blocker Services, Workers, Receivers & Bridge
+-keep class com.hasif.fdserver.fdserver.siteguard.** { *; }
+-keepclassmembers class com.hasif.fdserver.fdserver.siteguard.** {
+    public static <methods>;
+    public <methods>;
+    public <fields>;
+}
+
+# Preserve AndroidX WorkManager, Room (WorkDatabase_Impl) & App Startup under R8 full mode
+-keep class * extends androidx.work.Worker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class * extends androidx.room.RoomDatabase {
+    public <init>();
+}
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.startup.** { *; }
+
 # Preserve all native methods across the project
 -keepclasseswithmembernames class * {
     native <methods>;

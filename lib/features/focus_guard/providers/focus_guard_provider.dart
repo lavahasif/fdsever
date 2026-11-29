@@ -17,6 +17,7 @@ import '../services/focus_analytics_service.dart';
 import '../services/focus_guard_bridge.dart';
 import '../services/native_monitor_bridge.dart';
 import '../services/prayer_dhikr_service.dart';
+import '../../siteguard/services/siteguard_native_channel.dart';
 
 class InterventionAlert {
   final String packageName;
@@ -292,9 +293,14 @@ class FocusGuardProvider extends ChangeNotifier {
           );
         }
       } else if (_diversionType == 'video') {
-        const videoUrl = 'https://www.youtube.com/watch?v=kYfNvmF0Bqw';
-        final uri = Uri.parse(videoUrl);
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        final playedCustom = await SiteGuardNativeChannel().playCustomVideo(
+          reason: 'Blocked: $packageName',
+        );
+        if (!playedCustom) {
+          const videoUrl = 'https://www.youtube.com/watch?v=kYfNvmF0Bqw';
+          final uri = Uri.parse(videoUrl);
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
       } else if (_diversionType == 'reality_screen') {
         final nav = appNavigatorKey.currentState;
         if (nav != null) {
@@ -508,9 +514,14 @@ class FocusGuardProvider extends ChangeNotifier {
   }
 
   void addCustomApp(String packageName, String appName) async {
-    final exists = _blockedApps.any((a) => a.packageName == packageName);
-    if (!exists) {
+    final index = _blockedApps.indexWhere((a) => a.packageName == packageName);
+    if (index == -1) {
       _blockedApps.add(BlockedAppInfo(packageName: packageName, appName: appName, isBlocked: true));
+      await _saveApps();
+      await syncConfigToNative();
+      notifyListeners();
+    } else if (!_blockedApps[index].isBlocked) {
+      _blockedApps[index] = _blockedApps[index].copyWith(isBlocked: true);
       await _saveApps();
       await syncConfigToNative();
       notifyListeners();

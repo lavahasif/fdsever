@@ -10,11 +10,17 @@ import '../services/prayer_dhikr_service.dart';
 class PrayerInterventionScreen extends StatefulWidget {
   final String? blockedPackage;
   final String? blockReason;
+  final String? targetAppName;
+  final bool isUnblockChallenge;
+  final int requiredDhikrCount;
 
   const PrayerInterventionScreen({
     super.key,
     this.blockedPackage,
     this.blockReason,
+    this.targetAppName,
+    this.isUnblockChallenge = false,
+    this.requiredDhikrCount = 0,
   });
 
   @override
@@ -29,6 +35,23 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
   late PrayerNoteItem _currentPrayer;
   int _selectedDhikrIndex = 0;
   String _notesSearchQuery = '';
+  int _sessionDhikrCount = 0;
+
+  bool get _hasUnblockRequirement =>
+      widget.isUnblockChallenge && widget.requiredDhikrCount > 0;
+
+  bool get _isUnblockRequirementMet =>
+      !_hasUnblockRequirement || _sessionDhikrCount >= widget.requiredDhikrCount;
+
+  String get _displayAppName {
+    if (widget.targetAppName != null && widget.targetAppName!.trim().isNotEmpty) {
+      return widget.targetAppName!.trim();
+    }
+    if (widget.blockedPackage != null && widget.blockedPackage!.trim().isNotEmpty) {
+      return widget.blockedPackage!.trim();
+    }
+    return 'App';
+  }
 
   @override
   void initState() {
@@ -37,7 +60,7 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
       if (mounted) {
         setState(() {
           _currentPrayer = _prayerService.getPrayerForIntervention();
-          if (_prayerService.isAlwaysShowDhikrEnabled) {
+          if (_hasUnblockRequirement || _prayerService.isAlwaysShowDhikrEnabled) {
             _tabController.index = 1; // Default to Dhikr
           }
         });
@@ -45,12 +68,21 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
     });
 
     _currentPrayer = _prayerService.getPrayerForIntervention();
-    final initialTab = _prayerService.isAlwaysShowDhikrEnabled ? 1 : 0;
+    final initialTab =
+        (_hasUnblockRequirement || _prayerService.isAlwaysShowDhikrEnabled) ? 1 : 0;
     _tabController = TabController(length: 3, vsync: this, initialIndex: initialTab);
+    _tabController.addListener(_handleTabChange);
+  }
+
+  void _handleTabChange() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
+    _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
     super.dispose();
   }
@@ -739,7 +771,9 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _formatReason(widget.blockReason, widget.blockedPackage),
+                          _hasUnblockRequirement
+                              ? 'Unblock $_displayAppName'
+                              : _formatReason(widget.blockReason, widget.blockedPackage),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -747,9 +781,18 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
                           ),
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          'Pausing for mindfulness & spiritual renewal',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF6EE7B7)),
+                        Text(
+                          _hasUnblockRequirement
+                              ? (_isUnblockRequirementMet
+                                  ? 'Requirement met! Tap below to unblock $_displayAppName'
+                                  : 'Complete at least ${widget.requiredDhikrCount} Dhikr to unblock')
+                              : 'Pausing for mindfulness & spiritual renewal',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: _hasUnblockRequirement && !_isUnblockRequirementMet
+                                ? const Color(0xFFFBBF24)
+                                : const Color(0xFF6EE7B7),
+                          ),
                         ),
                       ],
                     ),
@@ -761,15 +804,21 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
                   ),
                   IconButton(
                     icon: const Icon(LucideIcons.x, color: Color(0xFFA1A1AA), size: 20),
-                    tooltip: 'Dismiss',
+                    tooltip: _hasUnblockRequirement ? 'Cancel Unblock' : 'Dismiss',
                     onPressed: () {
-                      focusProvider.clearPendingIntervention();
-                      Navigator.of(context).maybePop();
+                      if (_hasUnblockRequirement) {
+                        Navigator.of(context).pop(false);
+                      } else {
+                        focusProvider.clearPendingIntervention();
+                        Navigator.of(context).maybePop();
+                      }
                     },
                   ),
                 ],
               ),
             ),
+
+            if (_hasUnblockRequirement) _buildUnblockProgressBanner(),
 
             // Tab Bar
             Container(
@@ -822,26 +871,124 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
                   Expanded(
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF059669),
+                        backgroundColor: _isUnblockRequirementMet
+                            ? const Color(0xFF059669)
+                            : const Color(0xFF27272A),
+                        disabledBackgroundColor: const Color(0xFF1F2937),
                         foregroundColor: Colors.white,
+                        disabledForegroundColor: const Color(0xFF9CA3AF),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                         elevation: 0,
                       ),
-                      onPressed: () {
-                        focusProvider.clearPendingIntervention();
-                        Navigator.of(context).maybePop();
-                      },
-                      icon: const Icon(LucideIcons.checkCheck, size: 18),
-                      label: const Text(
-                        'I Am Grounded – Back to Purpose',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      onPressed: _hasUnblockRequirement
+                          ? (_isUnblockRequirementMet
+                              ? () => Navigator.of(context).pop(true)
+                              : (_tabController.index != 1
+                                  ? () => _tabController.animateTo(1)
+                                  : null))
+                          : () {
+                              focusProvider.clearPendingIntervention();
+                              Navigator.of(context).maybePop();
+                            },
+                      icon: Icon(
+                        _hasUnblockRequirement
+                            ? (_isUnblockRequirementMet
+                                ? LucideIcons.lockOpen
+                                : LucideIcons.lock)
+                            : LucideIcons.checkCheck,
+                        size: 18,
+                      ),
+                      label: Text(
+                        _hasUnblockRequirement
+                            ? (_isUnblockRequirementMet
+                                ? 'Unblock $_displayAppName ($_sessionDhikrCount/${widget.requiredDhikrCount} Dhikr)'
+                                : 'Complete ${widget.requiredDhikrCount - _sessionDhikrCount} More Dhikr to Unblock')
+                            : 'I Am Grounded – Back to Purpose',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                     ),
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUnblockProgressBanner() {
+    final target = widget.requiredDhikrCount;
+    final progress = target > 0 ? (_sessionDhikrCount / target).clamp(0.0, 1.0) : 1.0;
+    final remaining = (target - _sessionDhikrCount).clamp(0, target);
+    final isDone = _isUnblockRequirementMet;
+
+    return InkWell(
+      onTap: () {
+        if (_tabController.index != 1) {
+          _tabController.animateTo(1);
+        }
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: isDone ? const Color(0xFF064E3B) : const Color(0xFF1C1917),
+          border: Border(
+            bottom: BorderSide(
+              color: isDone
+                  ? const Color(0xFF10B981)
+                  : const Color(0xFFF59E0B).withValues(alpha: 0.4),
+            ),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isDone ? LucideIcons.checkCircle2 : LucideIcons.shieldAlert,
+                  size: 15,
+                  color: isDone ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    isDone
+                        ? 'Dhikr goal completed! You can now unblock $_displayAppName.'
+                        : 'Unblock Challenge: $remaining Dhikr remaining',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: isDone ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
+                    ),
+                  ),
+                ),
+                Text(
+                  '$_sessionDhikrCount / $target',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: isDone ? const Color(0xFF34D399) : Colors.white,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 6,
+                backgroundColor: const Color(0xFF27272A),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  isDone ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                ),
               ),
             ),
           ],
@@ -1266,7 +1413,15 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
           GestureDetector(
             onTap: () async {
               await _prayerService.incrementDhikr(activeDhikr.id);
-              setState(() {});
+              final wasMet = _isUnblockRequirementMet;
+              setState(() {
+                _sessionDhikrCount++;
+              });
+              if (_hasUnblockRequirement && !wasMet && _isUnblockRequirementMet) {
+                try {
+                  HapticFeedback.heavyImpact();
+                } catch (_) {}
+              }
             },
             child: Container(
               width: 200,
