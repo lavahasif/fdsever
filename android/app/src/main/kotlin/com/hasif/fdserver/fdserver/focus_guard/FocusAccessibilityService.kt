@@ -43,9 +43,9 @@ class FocusAccessibilityService : AccessibilityService() {
         private const val KEY_BLOCKED_PACKAGES = "focus_guard_blocked_packages"
         private const val KEY_UNBLOCKED_PACKAGES = "focus_guard_unblocked_packages"
         private const val KEY_TEMPTATIONS_BLOCKED = "focus_guard_temptations_blocked"
-        private const val KEY_HOURLY_BUDGET = "focus_guard_hourly_budget"
+        private const val KEY_HOURLY_BUDGET = "focus_guard_hourly_budget_v2"
         private const val UNBLOCKED_HOURLY_LIMIT_MS = 10 * 60_000L // 10 minutes max per 1 hour for unblocked apps
-        var hourlyBudgetMinutes: Int = 5 // 0 = strict instant block, 5 = 5m/hr, 10 = 10m/hr
+        var hourlyBudgetMinutes: Int = 0 // 0 = strict instant block, 5 = 5m/hr, 10 = 10m/hr
 
         // Track foreground usage in rolling 1-hour window: pkg -> (timestampMs, durationMs)
         private val usageHistory = mutableMapOf<String, MutableList<Pair<Long, Long>>>()
@@ -157,7 +157,7 @@ class FocusAccessibilityService : AccessibilityService() {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             isStrictActive = prefs.getBoolean(KEY_IS_ACTIVE, false)
             blockShortsAndReels = prefs.getBoolean(KEY_BLOCK_SHORTS, true)
-            hourlyBudgetMinutes = prefs.getInt(KEY_HOURLY_BUDGET, 5)
+            hourlyBudgetMinutes = prefs.getInt(KEY_HOURLY_BUDGET, 0)
             val savedPkgs = prefs.getStringSet(KEY_BLOCKED_PACKAGES, null)
             if (savedPkgs != null) {
                 blockedPackages = savedPkgs.toMutableSet()
@@ -260,6 +260,10 @@ class FocusAccessibilityService : AccessibilityService() {
     private val ytAppWatcherRunnable = object : Runnable {
         override fun run() {
             if (!ytAppWatcherRunning) return
+            if (FocusSensorMonitor.getInstance(this@FocusAccessibilityService).isEmergencyBypassActive()) {
+                stopYoutubeAppWatcher()
+                return
+            }
             if (!SiteGuardPrefs.isYoutubeAutoKillEnabled(this@FocusAccessibilityService)) {
                 stopYoutubeAppWatcher()
                 return
@@ -340,11 +344,16 @@ class FocusAccessibilityService : AccessibilityService() {
     }
 
     private var unblockedWatcherPkg: String? = null
+    private var unblockedWatcherLimitMs: Long = UNBLOCKED_HOURLY_LIMIT_MS
     private var unblockedWatcherRunning: Boolean = false
 
     private val unblockedWatcherRunnable = object : Runnable {
         override fun run() {
             if (!unblockedWatcherRunning) return
+            if (FocusSensorMonitor.getInstance(this@FocusAccessibilityService).isEmergencyBypassActive()) {
+                stopUnblockedQuotaWatcher()
+                return
+            }
             val targetPkg = unblockedWatcherPkg ?: run {
                 stopUnblockedQuotaWatcher()
                 return
@@ -362,7 +371,7 @@ class FocusAccessibilityService : AccessibilityService() {
                     SystemClock.elapsedRealtime() - activePkgStartTime
                 } else 0L
                 val totalUsedMs = getUsageInLastHourMs(targetPkg) + elapsedCurrent
-                if (totalUsedMs >= UNBLOCKED_HOURLY_LIMIT_MS) {
+                if (totalUsedMs >= unblockedWatcherLimitMs) {
                     if (elapsedCurrent > 500L) {
                         recordUsage(this@FocusAccessibilityService, targetPkg, elapsedCurrent)
                         activePkgStartTime = SystemClock.elapsedRealtime()
@@ -378,9 +387,10 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun startUnblockedQuotaWatcher(pkg: String) {
-        if (unblockedWatcherRunning && unblockedWatcherPkg == pkg) return
+    private fun startUnblockedQuotaWatcher(pkg: String, limitMs: Long = UNBLOCKED_HOURLY_LIMIT_MS) {
+        if (unblockedWatcherRunning && unblockedWatcherPkg == pkg && unblockedWatcherLimitMs == limitMs) return
         unblockedWatcherPkg = pkg
+        unblockedWatcherLimitMs = limitMs
         unblockedWatcherRunning = true
         enforcementHandler.removeCallbacks(unblockedWatcherRunnable)
         enforcementHandler.postDelayed(unblockedWatcherRunnable, 5_000L)
@@ -400,6 +410,11 @@ class FocusAccessibilityService : AccessibilityService() {
             am?.killBackgroundProcesses(pkg)
         } catch (_: Throwable) {}
         triggerIntervention(pkg, "unblocked_hourly_limit_10m")
+    }
+
+    fun stopAllForDistressBypass() {
+        stopYoutubeAppWatcher()
+        stopEnforcement()
     }
 
     private fun stopEnforcement() {
@@ -593,6 +608,8 @@ class FocusAccessibilityService : AccessibilityService() {
                     recordUsage(this, packageName, elapsedCurrent)
                     triggerIntervention(packageName, "hourly_quota_exceeded")
                     return
+                } else {
+                    startUnblockedQuotaWatcher(packageName, maxAllowedMs)
                 }
             }
         } else if (isUnblockedPkg) {
@@ -607,7 +624,7 @@ class FocusAccessibilityService : AccessibilityService() {
                 killUnblockedAppAtQuota(packageName)
                 return
             } else {
-                startUnblockedQuotaWatcher(packageName)
+                startUnblockedQuotaWatcher(packageName, UNBLOCKED_HOURLY_LIMIT_MS)
             }
         }
 

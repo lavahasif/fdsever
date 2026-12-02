@@ -38,7 +38,7 @@ class FocusGuardProvider extends ChangeNotifier {
   static const String _keyEndTime = 'focus_guard_end_time';
   static const String _keyTemptations = 'focus_guard_temptations';
   static const String _keyMinutesSaved = 'focus_guard_minutes_saved';
-  static const String _keyHourlyBudget = 'focus_guard_hourly_budget';
+  static const String _keyHourlyBudget = 'focus_guard_hourly_budget_v2';
   static const String _keyDiversionType = 'focus_guard_diversion_type';
   static const String _keyAutoDivert = 'focus_guard_auto_divert';
   static const String _keySchedules = 'focus_guard_schedules';
@@ -48,7 +48,7 @@ class FocusGuardProvider extends ChangeNotifier {
 
   bool _isLockActive = false;
   bool _blockShortsAndReels = true;
-  int _hourlyBudgetMinutes = 5; // 0 (strict), 5m, 10m allowed per hour
+  int _hourlyBudgetMinutes = 0; // 0 (strict instant block), 5m, 10m allowed per hour
   String _diversionType = 'mindful_friction'; // 'mindful_friction' | 'prayer' | 'pdf' | 'video' | 'reality_screen'
   bool _autoDivertEnabled = true;
   final PrayerDhikrService _prayerDhikrService = PrayerDhikrService();
@@ -372,7 +372,7 @@ class FocusGuardProvider extends ChangeNotifier {
     _blockShortsAndReels = prefs.getBool(_keyBlockShorts) ?? true;
     _temptationsResisted = prefs.getInt(_keyTemptations) ?? 0;
     _minutesSaved = prefs.getInt(_keyMinutesSaved) ?? 0;
-    _hourlyBudgetMinutes = prefs.getInt(_keyHourlyBudget) ?? 5;
+    _hourlyBudgetMinutes = prefs.getInt(_keyHourlyBudget) ?? 0;
     _diversionType = prefs.getString(_keyDiversionType) ?? 'mindful_friction';
     _autoDivertEnabled = prefs.getBool(_keyAutoDivert) ?? true;
 

@@ -1262,7 +1262,8 @@ class MainActivity : FlutterActivity() {
                         val reason = call.argument<String>("reason") ?: "User Emergency Unlock"
                         val lat = call.argument<Double>("latitude") ?: 0.0
                         val lng = call.argument<Double>("longitude") ?: 0.0
-                        val untilTs = sensorMonitor.triggerEmergencyBypass(reason, lat, lng)
+                        val durationMinutes = call.argument<Int>("durationMinutes") ?: 3
+                        val untilTs = sensorMonitor.triggerEmergencyBypass(reason, lat, lng, durationMinutes)
                         result.success(untilTs)
                     } catch (e: Exception) {
                         result.error("EMERGENCY_BYPASS_ERROR", e.message, null)

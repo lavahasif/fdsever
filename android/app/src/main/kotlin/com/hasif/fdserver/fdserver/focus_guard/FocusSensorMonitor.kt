@@ -33,7 +33,7 @@ class FocusSensorMonitor private constructor(private val context: Context) : Sen
 
         fun getInstance(context: Context): FocusSensorMonitor {
             return instance ?: synchronized(this) {
-                instance ?: FocusSensorMonitor(context).also { instance = it }
+                instance ?: FocusSensorMonitor(context.applicationContext).also { instance = it }
             }
         }
     }
@@ -143,30 +143,47 @@ class FocusSensorMonitor private constructor(private val context: Context) : Sen
     }
 
     /**
-     * Feature #68: Trigger 5-Minute Emergency Distress Bypass with immutable GPS logging.
+     * Feature #68: Trigger 3-Minute (configurable) Emergency Distress Bypass with immutable GPS logging.
      */
-    fun triggerEmergencyBypass(reason: String, latitude: Double = 0.0, longitude: Double = 0.0): Long {
+    fun triggerEmergencyBypass(
+        reason: String,
+        latitude: Double = 0.0,
+        longitude: Double = 0.0,
+        durationMinutes: Int = 3
+    ): Long {
+        val safeMinutes = durationMinutes.coerceIn(1, 30)
         val now = System.currentTimeMillis()
-        emergencyBypassUntilMs = now + (5 * 60 * 1000L) // 5 minutes
+        emergencyBypassUntilMs = now + (safeMinutes * 60 * 1000L)
         context.getSharedPreferences(PREFS_SENSORS, Context.MODE_PRIVATE).edit()
             .putLong(KEY_EMERGENCY_UNTIL, emergencyBypassUntilMs)
             .apply()
+
+        // Immediately stop any active blocking overlays & watchers
+        try {
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                FocusAccessibilityService.instance?.stopAllForDistressBypass()
+            }
+        } catch (_: Throwable) {}
 
         AuditTrailDb.getInstance(context).logEvent(
             eventType = "EMERGENCY_BYPASS_ACTIVATED",
             packageName = null,
             category = "Audit & Geospatial",
-            payload = "EMERGENCY BYPASS TRIGGERED: 5-minute unlock granted. Reason: $reason",
+            payload = "EMERGENCY BYPASS TRIGGERED: ${safeMinutes}-minute unlock granted. Reason: $reason",
             latitude = latitude,
             longitude = longitude
         )
 
-        Log.w(TAG, "Emergency Distress Bypass activated until $emergencyBypassUntilMs")
+        Log.w(TAG, "Emergency Distress Bypass ($safeMinutes min) activated until $emergencyBypassUntilMs")
         return emergencyBypassUntilMs
     }
 
     fun isEmergencyBypassActive(): Boolean {
         val now = System.currentTimeMillis()
+        if (emergencyBypassUntilMs == 0L) {
+            emergencyBypassUntilMs = context.getSharedPreferences(PREFS_SENSORS, Context.MODE_PRIVATE)
+                .getLong(KEY_EMERGENCY_UNTIL, 0L)
+        }
         return now < emergencyBypassUntilMs
     }
 

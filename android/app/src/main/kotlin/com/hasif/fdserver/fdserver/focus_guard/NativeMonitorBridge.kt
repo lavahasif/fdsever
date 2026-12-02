@@ -59,6 +59,9 @@ class NativeMonitorBridge {
         @JvmStatic
         fun getForegroundPackage(): String? {
             val ctx = appContext ?: return null
+            if (FocusSensorMonitor.getInstance(ctx).isEmergencyBypassActive()) {
+                return null
+            }
             try {
                 val usm = ctx.getSystemService(Context.USAGE_STATS_SERVICE)
                         as? UsageStatsManager ?: return null
@@ -128,6 +131,9 @@ class NativeMonitorBridge {
         @JvmStatic
         fun onBlockedAppDetected(packageName: String, reason: String) {
             val ctx = appContext ?: return
+            if (FocusSensorMonitor.getInstance(ctx).isEmergencyBypassActive()) {
+                return
+            }
             Log.w(TAG, "⛔ Native blocker detected: $packageName ($reason)")
 
             // 1. Kick user out of blocked app immediately to Home

@@ -71,11 +71,12 @@ class AuditService {
     }
   }
 
-  /// Triggers 5-minute emergency distress unlock with GPS logging
+  /// Triggers 3-minute (configurable) emergency distress unlock with GPS logging
   static Future<DateTime?> triggerEmergencyBypass({
     required String reason,
     double latitude = 0.0,
     double longitude = 0.0,
+    int durationMinutes = 3,
   }) async {
     if (kIsWeb || !Platform.isAndroid) return null;
     try {
@@ -83,6 +84,7 @@ class AuditService {
         'reason': reason,
         'latitude': latitude,
         'longitude': longitude,
+        'durationMinutes': durationMinutes,
       });
       if (res != null) {
         return DateTime.fromMillisecondsSinceEpoch(res.toInt());

@@ -163,7 +163,7 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'This unlocks all apps for 5 minutes. The incident and your GPS coordinates will be immutably recorded in the SHA-256 blackbox audit trail.',
+              'This unlocks all apps and websites for 3 minutes. The incident and your GPS coordinates will be immutably recorded in the SHA-256 blackbox audit trail.',
               style: TextStyle(color: Color(0xFFA1A1AA), fontSize: 13),
             ),
             const SizedBox(height: 16),
@@ -208,7 +208,10 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
 
     if (confirmed == true) {
       final reason = reasonController.text.trim().isEmpty ? 'Distress Override' : reasonController.text.trim();
-      final until = await AuditService.triggerEmergencyBypass(reason: reason);
+      final until = await AuditService.triggerEmergencyBypass(
+        reason: reason,
+        durationMinutes: 3,
+      );
       if (until != null) {
         await _checkEmergencyStatus();
         await _loadAuditLogs();
@@ -217,7 +220,7 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
             SnackBar(
               backgroundColor: const Color(0xFF18181B),
               content: Text(
-                '🚨 5-Minute Emergency Bypass Activated until ${until.hour}:${until.minute.toString().padLeft(2, '0')}',
+                '🚨 3-Minute Emergency Bypass Activated until ${until.hour}:${until.minute.toString().padLeft(2, '0')}',
                 style: const TextStyle(color: Color(0xFFF97316)),
               ),
             ),

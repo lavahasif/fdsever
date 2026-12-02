@@ -9,6 +9,7 @@ import android.os.ParcelFileDescriptor
 import androidx.core.app.NotificationCompat
 import com.hasif.fdserver.fdserver.MainActivity
 import com.hasif.fdserver.fdserver.R
+import com.hasif.fdserver.fdserver.focus_guard.FocusSensorMonitor
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.DatagramPacket
@@ -185,7 +186,12 @@ class SiteGuardDnsVpnService : VpnService() {
         val qname = parseDnsQname(dnsQuery)
 
         val blocklist = SiteGuardPrefs.getBlocklist(this)
-        val matchedDomain = if (qname != null) DomainMatcher.findBlockedMatch(qname, blocklist) else null
+        val isBypassActive = FocusSensorMonitor.getInstance(this).isEmergencyBypassActive()
+        val matchedDomain = if (!isBypassActive && qname != null) {
+            DomainMatcher.findBlockedMatch(qname, blocklist)
+        } else {
+            null
+        }
 
         val dnsResponse: ByteArray = if (matchedDomain != null) {
             SiteGuardPrefs.incrementBlocksToday(this)

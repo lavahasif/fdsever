@@ -31,6 +31,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.hasif.fdserver.fdserver.MainActivity
 import com.hasif.fdserver.fdserver.R
+import com.hasif.fdserver.fdserver.focus_guard.FocusSensorMonitor
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -166,6 +167,13 @@ class OperaGuardService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
         val pkg = event.packageName?.toString() ?: return
+
+        // Pause all browser URL blocking & YouTube 10m watcher during Emergency Distress Bypass
+        if (FocusSensorMonitor.getInstance(this).isEmergencyBypassActive()) {
+            removeOverlay()
+            stopYoutubeBrowserWatcher()
+            return
+        }
 
         // Never re-trigger while CustomVideoPlayerActivity is active or just closed
         if (CustomVideoPlayerActivity.isRunning.get() ||

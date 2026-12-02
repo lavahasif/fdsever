@@ -1367,7 +1367,7 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
           tileColor: const Color(0xFF064E3B).withValues(alpha: 0.25),
           leading: const Icon(LucideIcons.fileCheck2, color: Color(0xFF10B981)),
           title: const Text('Blackbox Audit Trail & Distress Unlock', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-          subtitle: const Text('SHA-256 tamper-evident logs, 5m emergency bypass & CSV export', style: TextStyle(color: Color(0xFFA7F3D0), fontSize: 11)),
+          subtitle: const Text('SHA-256 tamper-evident logs, 3m emergency bypass & CSV export', style: TextStyle(color: Color(0xFFA7F3D0), fontSize: 11)),
           trailing: const Icon(LucideIcons.chevronRight, color: Color(0xFF10B981)),
           onTap: () {
             Navigator.of(context).push(
