@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class RenameDialog extends StatefulWidget {
   final String currentTitle;
@@ -32,16 +33,20 @@ class _RenameDialogState extends State<RenameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.themeTokens;
     return AlertDialog(
-      backgroundColor: const Color(0xFF18181B),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Row(
+      backgroundColor: tokens.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(tokens.radius),
+        side: BorderSide(color: tokens.border),
+      ),
+      title: Row(
         children: [
-          Icon(LucideIcons.pencil, color: Color(0xFF38BDF8), size: 20),
-          SizedBox(width: 10),
+          const Icon(LucideIcons.pencil, color: Color(0xFF38BDF8), size: 20),
+          const SizedBox(width: 10),
           Text(
             'Rename Recording',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(color: tokens.fg, fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -49,23 +54,23 @@ class _RenameDialogState extends State<RenameDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Change the display title stored in the database. The physical file remains intact.',
-            style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+            style: TextStyle(color: tokens.muted, fontSize: 13),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _controller,
             autofocus: true,
-            style: const TextStyle(color: Colors.white, fontSize: 15),
+            style: TextStyle(color: tokens.fg, fontSize: 15),
             decoration: InputDecoration(
               hintText: 'e.g. Q4 Strategy Alignment',
-              hintStyle: const TextStyle(color: Color(0xFF64748B)),
+              hintStyle: TextStyle(color: tokens.muted),
               filled: true,
-              fillColor: const Color(0xFF0F172A),
+              fillColor: tokens.bg,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFF334155)),
+                borderRadius: BorderRadius.circular(tokens.radius),
+                borderSide: BorderSide(color: tokens.border),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),

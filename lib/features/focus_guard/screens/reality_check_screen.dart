@@ -7,6 +7,7 @@ import '../models/focus_config_model.dart';
 import '../providers/focus_guard_provider.dart';
 import '../services/motivation_quote_service.dart';
 import 'motivation_reader_screen.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class RealityCheckScreen extends StatefulWidget {
   final String? blockedPackage;
@@ -108,9 +109,10 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<FocusGuardProvider>();
     final reasonText = _formatReason(widget.blockReason, widget.blockedPackage);
+    final tokens = context.themeTokens;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF09090B),
+      backgroundColor: tokens.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -191,9 +193,9 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF18181B),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF27272A)),
+                  color: tokens.surface,
+                  borderRadius: BorderRadius.circular(tokens.radius),
+                  border: Border.all(color: tokens.border, width: tokens.borderWidth),
                 ),
                 child: Column(
                   children: [
@@ -436,9 +438,9 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141416),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF27272A)),
+                    color: tokens.surface2,
+                    borderRadius: BorderRadius.circular(tokens.radius),
+                    border: Border.all(color: tokens.border, width: tokens.borderWidth),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,23 +457,23 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
                       if (_activeUnlockTab == 0) ...[
                         Text(
                           'Solve to unlock: ${provider.mathQuestion}',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: tokens.fg),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Calculate mentally. No calculator. Your brain must do real work before giving up.',
-                          style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA)),
+                          style: TextStyle(fontSize: 12, color: tokens.muted),
                         ),
                         const SizedBox(height: 12),
                         TextField(
                           controller: _mathController,
                           keyboardType: TextInputType.number,
-                          style: const TextStyle(color: Colors.white, fontSize: 18),
+                          style: TextStyle(color: tokens.fg, fontSize: 18),
                           decoration: InputDecoration(
                             hintText: 'Enter answer',
-                            hintStyle: const TextStyle(color: Color(0xFF71717A)),
+                            hintStyle: TextStyle(color: tokens.muted),
                             filled: true,
-                            fillColor: const Color(0xFF27272A),
+                            fillColor: tokens.surface,
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                         ),
@@ -509,12 +511,12 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
                         TextField(
                           controller: _oathController,
                           maxLines: 2,
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                          style: TextStyle(color: tokens.fg, fontSize: 13),
                           decoration: InputDecoration(
                             hintText: 'Type sentence exactly above...',
-                            hintStyle: const TextStyle(color: Color(0xFF71717A)),
+                            hintStyle: TextStyle(color: tokens.muted),
                             filled: true,
-                            fillColor: const Color(0xFF27272A),
+                            fillColor: tokens.surface,
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                         ),
@@ -559,12 +561,13 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
     required String value,
     required Color color,
   }) {
+    final tokens = context.themeTokens;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF27272A)),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
+        border: Border.all(color: tokens.border, width: tokens.borderWidth),
       ),
       child: Row(
         children: [
@@ -575,12 +578,12 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 10, color: Color(0xFFA1A1AA)),
+                style: TextStyle(fontSize: 10, color: tokens.muted),
               ),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: tokens.fg),
               ),
             ],
           ),
@@ -590,6 +593,7 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
   }
 
   Widget _buildTabButton(String label, int index) {
+    final tokens = context.themeTokens;
     final isSelected = _activeUnlockTab == index;
     return Expanded(
       child: GestureDetector(
@@ -602,7 +606,7 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF27272A) : Colors.transparent,
+            color: isSelected ? tokens.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
@@ -611,7 +615,7 @@ class _RealityCheckScreenState extends State<RealityCheckScreen> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? Colors.white : const Color(0xFF71717A),
+              color: isSelected ? tokens.fg : tokens.muted,
             ),
           ),
         ),

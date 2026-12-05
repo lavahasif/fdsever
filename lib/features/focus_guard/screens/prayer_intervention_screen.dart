@@ -6,6 +6,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/prayer_dhikr_model.dart';
 import '../providers/focus_guard_provider.dart';
 import '../services/prayer_dhikr_service.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class PrayerInterventionScreen extends StatefulWidget {
   final String? blockedPackage;
@@ -612,7 +613,7 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
   void _showSettingsModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF18181B),
+      backgroundColor: context.themeTokens.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -656,7 +657,7 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF27272A),
+                      color: context.themeTokens.surface2,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -695,7 +696,7 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF27272A),
+                      color: context.themeTokens.surface2,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -1342,9 +1343,9 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
                   ),
                   selected: isSelected,
                   selectedColor: const Color(0xFF047857),
-                  backgroundColor: const Color(0xFF18181B),
+                  backgroundColor: context.themeTokens.surface,
                   side: BorderSide(
-                    color: isSelected ? const Color(0xFF34D399) : const Color(0xFF27272A),
+                    color: isSelected ? const Color(0xFF34D399) : context.themeTokens.border,
                   ),
                   onSelected: (val) {
                     if (val) setState(() => _selectedDhikrIndex = idx);
@@ -1500,9 +1501,9 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF18181B),
+                  color: context.themeTokens.surface,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF27272A)),
+                  border: Border.all(color: context.themeTokens.border),
                 ),
                 child: Row(
                   children: [
@@ -1603,11 +1604,11 @@ class _PrayerInterventionScreenState extends State<PrayerInterventionScreen>
                       return Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: isCurrent ? const Color(0xFF0F2621) : const Color(0xFF18181B),
-                          borderRadius: BorderRadius.circular(14),
+                          color: isCurrent ? const Color(0xFF0F2621) : context.themeTokens.surface,
+                          borderRadius: BorderRadius.circular(context.themeTokens.radius),
                           border: Border.all(
-                            color: isCurrent ? const Color(0xFF10B981) : const Color(0xFF27272A),
-                            width: isCurrent ? 1.5 : 1.0,
+                            color: isCurrent ? const Color(0xFF10B981) : context.themeTokens.border,
+                            width: isCurrent ? 1.5 : context.themeTokens.borderWidth,
                           ),
                         ),
                         child: Column(

@@ -7,6 +7,7 @@ import '../providers/focus_guard_provider.dart';
 import '../services/motivation_quote_service.dart';
 import 'reality_check_screen.dart';
 import '../../../core/services/app_navigator.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 /// Mindful 10-second friction delay screen that interrupts the dopamine
 /// impulse loop with guided deep breathing before allowing any unlock attempt.
@@ -144,11 +145,12 @@ class _MindfulFrictionScreenState extends State<MindfulFrictionScreen>
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<FocusGuardProvider>();
+    final tokens = context.themeTokens;
 
     return PopScope(
       canPop: false, // Disallow hardware back until conscious decision
       child: Scaffold(
-        backgroundColor: const Color(0xFF09090B),
+        backgroundColor: tokens.bg,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -309,9 +311,9 @@ class _MindfulFrictionScreenState extends State<MindfulFrictionScreen>
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF18181B),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFF27272A)),
+                    color: tokens.surface,
+                    borderRadius: BorderRadius.circular(tokens.radius),
+                    border: Border.all(color: tokens.border, width: tokens.borderWidth),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,20 +336,20 @@ class _MindfulFrictionScreenState extends State<MindfulFrictionScreen>
                       const SizedBox(height: 6),
                       Text(
                         provider.targetGoal,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: tokens.fg,
                         ),
                       ),
                       if (_quoteText != null) ...[
-                        const Divider(height: 20, color: Color(0xFF27272A)),
+                        Divider(height: 20, color: tokens.border),
                         Text(
                           '"$_quoteText"',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontStyle: FontStyle.italic,
-                            color: Color(0xFFD4D4D8),
+                            color: tokens.muted,
                           ),
                         ),
                         if (_quoteAuthor != null)

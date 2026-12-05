@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class MiniPlayerBar extends StatelessWidget {
   final String title;
@@ -31,10 +32,11 @@ class MiniPlayerBar extends StatelessWidget {
     final durSec = durationMs > 0 ? durationMs ~/ 1000 : 1;
     final clampedCur = curSec.clamp(0, durSec);
 
+    final tokens = context.themeTokens;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B), // Zinc 900 Shadcn surface
-        borderRadius: BorderRadius.circular(16),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.6),
@@ -42,7 +44,7 @@ class MiniPlayerBar extends StatelessWidget {
             offset: const Offset(0, 6),
           ),
         ],
-        border: Border.all(color: const Color(0xFF27272A), width: 1.2),
+        border: Border.all(color: tokens.border, width: 1.2),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Column(
@@ -57,7 +59,7 @@ class MiniPlayerBar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isPlaying
                       ? const Color(0xFF2563EB).withValues(alpha: 0.25)
-                      : const Color(0xFF27272A),
+                      : tokens.surface2,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: isPlaying ? const Color(0xFF38BDF8) : Colors.transparent,

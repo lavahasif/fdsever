@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../core/services/crash_log_service.dart';
 import '../../diagnostics/screens/crash_logs_screen.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 import '../../theme_studio/providers/theme_studio_provider.dart';
 import '../../theme_studio/screens/theme_studio_screen.dart';
 import '../providers/settings_provider.dart';
@@ -28,8 +29,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final provider = context.read<SettingsProvider>();
     _ipController = TextEditingController(text: provider.favIp);
     _portController = TextEditingController(text: provider.favPort);
-    _timeoutController = TextEditingController(text: provider.timeoutMs.toString());
-    _timeout2Controller = TextEditingController(text: provider.timeout2Ms.toString());
+    _timeoutController = TextEditingController(
+      text: provider.timeoutMs.toString(),
+    );
+    _timeout2Controller = TextEditingController(
+      text: provider.timeout2Ms.toString(),
+    );
   }
 
   @override
@@ -42,10 +47,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +63,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Application Settings',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const Text(
+            'Application Settings',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
           Text(
             'Configure network defaults, timeouts, and visual theme.',
             style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
@@ -68,53 +77,127 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           // Network defaults
           ShadCard(
             title: const Text('Default Network Parameters'),
-            description: const Text('Pre-filled IP and port values used across modules.'),
+            description: const Text(
+              'Pre-filled IP and port values used across modules.',
+            ),
             child: Padding(
               padding: const EdgeInsets.only(top: 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LayoutBuilder(builder: (context, constraints) {
-                    final isWide = constraints.maxWidth > 400;
-                    if (isWide) {
-                      return Row(
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth > 400;
+                      if (isWide) {
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _label('Favorite IP'),
+                                  ShadInput(
+                                    controller: _ipController,
+                                    placeholder: const Text('192.168.1.10'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _label('Default Port'),
+                                  ShadInput(
+                                    controller: _portController,
+                                    placeholder: const Text('8069'),
+                                    keyboardType: TextInputType.number,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label('Favorite IP'), ShadInput(controller: _ipController, placeholder: const Text('192.168.1.10'))])),
-                          const SizedBox(width: 14),
-                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label('Default Port'), ShadInput(controller: _portController, placeholder: const Text('8069'), keyboardType: TextInputType.number)])),
+                          _label('Favorite IP'),
+                          ShadInput(
+                            controller: _ipController,
+                            placeholder: const Text('192.168.1.10'),
+                          ),
+                          const SizedBox(height: 10),
+                          _label('Default Port'),
+                          ShadInput(
+                            controller: _portController,
+                            placeholder: const Text('8069'),
+                            keyboardType: TextInputType.number,
+                          ),
                         ],
                       );
-                    }
-                    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      _label('Favorite IP'),
-                      ShadInput(controller: _ipController, placeholder: const Text('192.168.1.10')),
-                      const SizedBox(height: 10),
-                      _label('Default Port'),
-                      ShadInput(controller: _portController, placeholder: const Text('8069'), keyboardType: TextInputType.number),
-                    ]);
-                  }),
+                    },
+                  ),
 
                   const SizedBox(height: 14),
 
-                  LayoutBuilder(builder: (context, constraints) {
-                    final isWide = constraints.maxWidth > 400;
-                    if (isWide) {
-                      return Row(
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth > 400;
+                      if (isWide) {
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _label('Probe Timeout (ms)'),
+                                  ShadInput(
+                                    controller: _timeoutController,
+                                    placeholder: const Text('5000'),
+                                    keyboardType: TextInputType.number,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _label('Secondary Timeout (ms)'),
+                                  ShadInput(
+                                    controller: _timeout2Controller,
+                                    placeholder: const Text('5000'),
+                                    keyboardType: TextInputType.number,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label('Probe Timeout (ms)'), ShadInput(controller: _timeoutController, placeholder: const Text('5000'), keyboardType: TextInputType.number)])),
-                          const SizedBox(width: 14),
-                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label('Secondary Timeout (ms)'), ShadInput(controller: _timeout2Controller, placeholder: const Text('5000'), keyboardType: TextInputType.number)])),
+                          _label('Probe Timeout (ms)'),
+                          ShadInput(
+                            controller: _timeoutController,
+                            placeholder: const Text('5000'),
+                            keyboardType: TextInputType.number,
+                          ),
+                          const SizedBox(height: 10),
+                          _label('Secondary Timeout (ms)'),
+                          ShadInput(
+                            controller: _timeout2Controller,
+                            placeholder: const Text('5000'),
+                            keyboardType: TextInputType.number,
+                          ),
                         ],
                       );
-                    }
-                    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      _label('Probe Timeout (ms)'),
-                      ShadInput(controller: _timeoutController, placeholder: const Text('5000'), keyboardType: TextInputType.number),
-                      const SizedBox(height: 10),
-                      _label('Secondary Timeout (ms)'),
-                      ShadInput(controller: _timeout2Controller, placeholder: const Text('5000'), keyboardType: TextInputType.number),
-                    ]);
-                  }),
+                    },
+                  ),
 
                   const SizedBox(height: 18),
                   ShadButton(
@@ -128,7 +211,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ShadToaster.of(context).show(
                         const ShadToast(
                           title: Text('Settings Saved'),
-                          description: Text('Network configuration updated successfully'),
+                          description: Text(
+                            'Network configuration updated successfully',
+                          ),
                         ),
                       );
                     },
@@ -224,7 +309,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ShadButton(
                                 size: ShadButtonSize.sm,
                                 onPressed: () async {
-                                  await settingsProvider.requestDisableBatteryOptimization();
+                                  await settingsProvider
+                                      .requestDisableBatteryOptimization();
                                 },
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -261,19 +347,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           children: [
                             const Text(
                               'Keep Screen Awake',
-                              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Prevents the display from sleeping or turning off while using FDServer.',
-                              style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       Switch(
                         value: settingsProvider.keepScreenOn,
-                        onChanged: (val) => settingsProvider.toggleKeepScreenOn(val),
+                        onChanged: (val) =>
+                            settingsProvider.toggleKeepScreenOn(val),
                       ),
                     ],
                   ),
@@ -295,13 +388,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               children: [
                                 const Text(
                                   'Continuous CPU Wake Lock',
-                                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
                                 ),
                                 if (settingsProvider.isWakeLockHeld)
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                      color: const Color(
+                                        0xFF10B981,
+                                      ).withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: const Text(
@@ -318,14 +419,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             const SizedBox(height: 2),
                             Text(
                               'Keeps CPU running in background so Auto Installer and Proxy never pause even if the screen turns off.',
-                              style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       Switch(
                         value: settingsProvider.keepCpuAwake,
-                        onChanged: (val) => settingsProvider.toggleKeepCpuAwake(val),
+                        onChanged: (val) =>
+                            settingsProvider.toggleKeepCpuAwake(val),
                       ),
                     ],
                   ),
@@ -339,13 +444,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           // Theme Studio Launcher Card
           ShadCard(
             title: const Text('Theme Studio'),
-            description: const Text('5 curated aesthetic presets, 8 semantic color tokens, font pairings, surface textures & JSON export/import.'),
+            description: const Text(
+              '5 curated aesthetic presets, 8 semantic color tokens, font pairings, surface textures & JSON export/import.',
+            ),
             child: Padding(
               padding: const EdgeInsets.only(top: 14),
               child: ShadButton(
                 onPressed: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ThemeStudioScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const ThemeStudioScreen(),
+                    ),
                   );
                 },
                 child: const Row(
@@ -430,7 +539,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               return ShadCard(
                 title: Row(
                   children: [
-                    const Icon(LucideIcons.fileWarning, size: 18, color: Color(0xFFEF4444)),
+                    const Icon(
+                      LucideIcons.fileWarning,
+                      size: 18,
+                      color: Color(0xFFEF4444),
+                    ),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
@@ -441,7 +554,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     if (count > 0) ...[
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.red.withAlpha(30),
                           borderRadius: BorderRadius.circular(12),
@@ -449,7 +565,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                         child: Text(
                           '$count Recorded',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.redAccent),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.redAccent,
+                          ),
                         ),
                       ),
                     ],
@@ -470,7 +590,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               onPressed: () {
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(builder: (_) => const CrashLogsScreen()),
+                                  MaterialPageRoute(
+                                    builder: (_) => const CrashLogsScreen(),
+                                  ),
                                 );
                               },
                               icon: const Icon(LucideIcons.eye, size: 16),
@@ -484,12 +606,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 backgroundColor: const Color(0xFF4F46E5),
                               ),
                               onPressed: () {
-                                final prompt = crashService.generateFullDiagnosticsAiPrompt();
+                                final prompt = crashService
+                                    .generateFullDiagnosticsAiPrompt();
                                 Clipboard.setData(ClipboardData(text: prompt));
                                 if (!context.mounted) return;
-                                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                                ScaffoldMessenger.maybeOf(
+                                  context,
+                                )?.showSnackBar(
                                   const SnackBar(
-                                    content: Text('Copied full AI Diagnostic report to clipboard! Ready to paste into AI.'),
+                                    content: Text(
+                                      'Copied full AI Diagnostic report to clipboard! Ready to paste into AI.',
+                                    ),
                                     backgroundColor: Color(0xFF18181B),
                                     behavior: SnackBarBehavior.floating,
                                   ),
@@ -518,14 +645,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('FDServer Suite 5.0.0',
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  const Text(
+                    'FDServer Suite 5.0.0',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     'Flutter 3.44 + Shadcn UI. Local web server, port scanner, WhatsApp direct, socket hub, and file transfer.',
-                    style:
-                        TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                   ),
                   const SizedBox(height: 14),
                   Wrap(
@@ -555,7 +682,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required VoidCallback onTap,
   }) {
     final isSelected = mode == current;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -563,18 +690,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           border: Border.all(
-            color: isSelected ? Colors.blue : (isDark ? Colors.grey.shade800 : Colors.grey.shade300),
-            width: isSelected ? 2 : 1,
+            color: isSelected ? tokens.accent : tokens.border,
+            width: isSelected ? 2 : tokens.borderWidth,
           ),
-          borderRadius: BorderRadius.circular(8),
-          color: isSelected ? Colors.blue.withValues(alpha: 0.08) : Colors.transparent,
+          borderRadius: BorderRadius.circular(tokens.radius),
+          color: isSelected
+              ? tokens.accent.withValues(alpha: 0.08)
+              : Colors.transparent,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 16,
-                color: isSelected ? Colors.blue : Colors.grey),
+            Icon(icon, size: 16, color: isSelected ? Colors.blue : Colors.grey),
             const SizedBox(width: 8),
             Text(
               title,

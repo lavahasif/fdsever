@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/meeting_schedule.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class ScheduleCard extends StatelessWidget {
   final MeetingSchedule schedule;
@@ -21,14 +22,15 @@ class ScheduleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nudges = schedule.computedNudgeTimes;
+    final tokens = context.themeTokens;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(16),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: schedule.isEnabled ? const Color(0xFF2563EB).withValues(alpha: 0.5) : const Color(0xFF27272A),
+          color: schedule.isEnabled ? const Color(0xFF2563EB).withValues(alpha: 0.5) : tokens.border,
           width: 1.2,
         ),
       ),
@@ -44,7 +46,7 @@ class ScheduleCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: schedule.isEnabled
                         ? const Color(0xFF2563EB).withValues(alpha: 0.2)
-                        : const Color(0xFF27272A),
+                        : tokens.surface2,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(

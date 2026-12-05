@@ -56,8 +56,8 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF18181B),
-        title: const Text('Set Your Life Goal Anchor', style: TextStyle(color: Colors.white, fontSize: 16)),
+        backgroundColor: context.themeTokens.surface,
+        title: Text('Set Your Life Goal Anchor', style: TextStyle(color: context.themeTokens.fg, fontSize: 16)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +75,7 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
                 hintText: 'e.g., Master coding, build my startup, get physically fit...',
                 hintStyle: const TextStyle(color: Color(0xFF71717A)),
                 filled: true,
-                fillColor: const Color(0xFF27272A),
+                fillColor: context.themeTokens.surface2,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
@@ -102,7 +102,7 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<FocusGuardProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = context.themeTokens.isDarkSurface;
 
     // Fallback push of intervention screen if an intervention was triggered and auto-divert is disabled
     if (provider.pendingIntervention != null && !provider.autoDivertEnabled) {
@@ -524,7 +524,7 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
       ),
@@ -606,9 +606,9 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF27272A)),
+        border: Border.all(color: context.themeTokens.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,7 +636,7 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: allGranted ? const Color(0xFF10B981).withValues(alpha: 0.3) : const Color(0xFFEF4444).withValues(alpha: 0.3),
@@ -670,13 +670,13 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
             isGranted: provider.isAccessibilityGranted,
             onTap: () => FocusGuardBridge.openAccessibilitySettings(),
           ),
-          const Divider(color: Color(0xFF27272A), height: 16),
+          Divider(color: context.themeTokens.border, height: 16),
           _buildPermissionItem(
             name: 'Usage Access (App tracking)',
             isGranted: provider.hasUsageStats,
             onTap: () => FocusGuardBridge.openUsageStatsSettings(),
           ),
-          const Divider(color: Color(0xFF27272A), height: 16),
+          Divider(color: context.themeTokens.border, height: 16),
           _buildPermissionItem(
             name: 'Draw Over Apps (Reality screen overlay)',
             isGranted: provider.hasOverlay,
@@ -729,7 +729,7 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isScheduleActive
@@ -863,7 +863,7 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
       ),
@@ -982,7 +982,7 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
       ),
@@ -1324,9 +1324,9 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
         ListTile(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: Color(0xFF27272A)),
+            side: BorderSide(color: context.themeTokens.border),
           ),
-          tileColor: const Color(0xFF18181B),
+          tileColor: context.themeTokens.surface,
           leading: const Icon(LucideIcons.listFilter, color: Color(0xFF3B82F6)),
           title: const Text('Blocked Apps & Shorts Shield', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
           subtitle: Text('${provider.blockedApps.where((a) => a.isBlocked).length} apps blacklisted', style: const TextStyle(color: Color(0xFFA1A1AA), fontSize: 11)),
@@ -1341,9 +1341,9 @@ class _FocusGuardHubScreenState extends State<FocusGuardHubScreen> {
         ListTile(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: Color(0xFF27272A)),
+            side: BorderSide(color: context.themeTokens.border),
           ),
-          tileColor: const Color(0xFF18181B),
+          tileColor: context.themeTokens.surface,
           leading: const Icon(LucideIcons.eye, color: Color(0xFFF59E0B)),
           title: const Text('Test Reality Check Screen', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
           subtitle: const Text('See what will display when an impulse strikes', style: TextStyle(color: Color(0xFFA1A1AA), fontSize: 11)),

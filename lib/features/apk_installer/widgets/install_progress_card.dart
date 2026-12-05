@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/services/apk_install_service.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class InstallProgressCard extends StatelessWidget {
   final ApkInstallEvent event;
@@ -10,7 +11,8 @@ class InstallProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
+    final isDark = tokens.isDarkSurface;
 
     final (icon, color, statusText) = switch (event.status) {
       ApkInstallStatus.pending    => (LucideIcons.hourglass, const Color(0xFF71717A), 'PENDING'),
@@ -23,11 +25,12 @@ class InstallProgressCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: tokens.surface,
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: tokens.border,
+          width: tokens.borderWidth,
         ),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(tokens.radius),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
@@ -61,7 +64,7 @@ class InstallProgressCard extends StatelessWidget {
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
-                          color: isDark ? const Color(0xFFFAFAFA) : const Color(0xFF09090B),
+                          color: tokens.fg,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/trail_point.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class TrailMapView extends StatefulWidget {
   final List<TrailPoint> points;
@@ -87,7 +88,7 @@ class _TrailMapViewState extends State<TrailMapView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = context.themeTokens.isDarkSurface;
 
     // Center map around first/latest point, or default to world center
     final initialCenter = widget.points.isNotEmpty
@@ -214,10 +215,10 @@ class _TrailMapViewState extends State<TrailMapView> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: context.themeTokens.border,
         ),
         boxShadow: [
           BoxShadow(
@@ -320,16 +321,14 @@ class PositionMatrixControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     Widget buildButton(IconData icon, String tooltip, VoidCallback onTap) {
       return Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF18181B) : Colors.white,
+          color: context.themeTokens.surface,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+            color: context.themeTokens.border,
           ),
           boxShadow: [
             BoxShadow(

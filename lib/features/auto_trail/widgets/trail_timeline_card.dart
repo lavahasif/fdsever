@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/trail_point.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class TrailTimelineCard extends StatefulWidget {
   final TrailPoint point;
@@ -71,7 +72,8 @@ class _TrailTimelineCardState extends State<TrailTimelineCard> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
+    final isDark = tokens.isDarkSurface;
     final timeStr = DateFormat('h:mm a').format(widget.point.dateTime);
     final activityColor = _getActivityColor(widget.point.activity, isDark);
     final isSelected = widget.isSelected;
@@ -91,7 +93,7 @@ class _TrailTimelineCardState extends State<TrailTimelineCard> {
                     width: 2,
                     color: widget.isFirst
                         ? Colors.transparent
-                        : (isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                        : (context.themeTokens.border),
                   ),
                 ),
                 Container(
@@ -101,7 +103,7 @@ class _TrailTimelineCardState extends State<TrailTimelineCard> {
                     shape: BoxShape.circle,
                     color: isSelected
                         ? const Color(0xFF3B82F6)
-                        : (isDark ? const Color(0xFF18181B) : Colors.white),
+                        : (context.themeTokens.surface),
                     border: Border.all(
                       color: isSelected
                           ? const Color(0xFF3B82F6)
@@ -116,7 +118,7 @@ class _TrailTimelineCardState extends State<TrailTimelineCard> {
                     width: 2,
                     color: widget.isLast
                         ? Colors.transparent
-                        : (isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                        : (context.themeTokens.border),
                   ),
                 ),
               ],
@@ -130,12 +132,12 @@ class _TrailTimelineCardState extends State<TrailTimelineCard> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? (isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF))
-                    : (isDark ? const Color(0xFF18181B) : Colors.white),
+                    : (context.themeTokens.surface),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isSelected
                       ? const Color(0xFF3B82F6)
-                      : (isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                      : (context.themeTokens.border),
                   width: isSelected ? 1.5 : 1,
                 ),
               ),
@@ -216,7 +218,7 @@ class _TrailTimelineCardState extends State<TrailTimelineCard> {
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w500,
-                            color: isDark ? Colors.white : const Color(0xFF09090B),
+                            color: tokens.fg,
                           ),
                         ),
 

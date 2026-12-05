@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../services/auto_trail_permission_service.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class TrailPermissionBanner extends StatelessWidget {
   final AutoTrailPermissionStatus status;
@@ -20,7 +21,7 @@ class TrailPermissionBanner extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = context.themeTokens.isDarkSurface;
     final isForegroundOnly = status == AutoTrailPermissionStatus.foregroundOnly;
 
     return Container(

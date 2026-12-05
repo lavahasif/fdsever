@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/visit_cluster.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class TrailVisitCard extends StatelessWidget {
   final VisitCluster visit;
@@ -18,7 +19,8 @@ class TrailVisitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
+    final isDark = tokens.isDarkSurface;
     final timeFormat = DateFormat('h:mm a');
     final startStr = timeFormat.format(visit.startTime);
     final endStr = timeFormat.format(visit.endTime);
@@ -26,10 +28,11 @@ class TrailVisitCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: tokens.border,
+          width: tokens.borderWidth,
         ),
       ),
       child: Padding(
@@ -111,7 +114,7 @@ class TrailVisitCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white : const Color(0xFF09090B),
+                color: tokens.fg,
               ),
             ),
             const SizedBox(height: 14),

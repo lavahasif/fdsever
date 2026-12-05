@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/recording_filter.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class RecordingFilterSheet extends StatefulWidget {
   final RecordingFilter currentFilter;
@@ -35,10 +36,11 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.themeTokens;
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF18181B),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.radius + 10)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: SingleChildScrollView(
@@ -51,7 +53,7 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3F3F46),
+                  color: tokens.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -84,7 +86,7 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
                 ),
               ],
             ),
-            const Divider(color: Color(0xFF27272A), height: 24),
+            Divider(color: tokens.border, height: 24),
 
             // 1. Sort By
             const Text(

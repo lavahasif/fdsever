@@ -5,6 +5,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/motivation_quote_service.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class MotivationReaderScreen extends StatefulWidget {
   final String? reason;
@@ -103,10 +104,11 @@ class _MotivationReaderScreenState extends State<MotivationReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
+    final isDark = tokens.isDarkSurface;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
+      backgroundColor: tokens.bg,
       appBar: AppBar(
         title: const Text('Mindset & Motivation Guide', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
         actions: [
@@ -444,52 +446,57 @@ class _MotivationReaderScreenState extends State<MotivationReaderScreen> {
     required String subtitle,
     required String content,
   }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Builder(
+      builder: (context) {
+        final tokens = context.themeTokens;
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: tokens.surface,
+            borderRadius: BorderRadius.circular(tokens.radius),
+            border: Border.all(color: tokens.border, width: tokens.borderWidth),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                number,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF6366F1),
-                ),
+              Row(
+                children: [
+                  Text(
+                    number,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF6366F1),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: tokens.fg),
+                        ),
+                        Text(
+                          subtitle,
+                          style: TextStyle(fontSize: 11, color: tokens.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(fontSize: 11, color: Color(0xFFA1A1AA)),
-                    ),
-                  ],
-                ),
+              Divider(height: 20, color: tokens.border),
+              Text(
+                content,
+                style: TextStyle(fontSize: 13, height: 1.5, color: tokens.fg),
               ),
             ],
           ),
-          const Divider(height: 20, color: Color(0xFF27272A)),
-          Text(
-            content,
-            style: const TextStyle(fontSize: 13, height: 1.5, color: Color(0xFFD4D4D8)),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

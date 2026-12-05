@@ -7,6 +7,7 @@ import '../models/saved_place.dart';
 import '../models/story_item.dart';
 import '../models/visit_cluster.dart';
 import '../providers/auto_trail_provider.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class DailyStoryView extends StatelessWidget {
   final List<StoryTimelineItem> storyItems;
@@ -38,7 +39,7 @@ class DailyStoryView extends StatelessWidget {
           ];
 
           return AlertDialog(
-            backgroundColor: isDark ? const Color(0xFF18181B) : Colors.white,
+            backgroundColor: context.themeTokens.surface,
             title: const Row(
               children: [
                 Icon(LucideIcons.tag, color: Color(0xFF3B82F6), size: 20),
@@ -85,7 +86,7 @@ class DailyStoryView extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? const Color(0xFF3B82F6).withValues(alpha: 0.15)
-                              : (isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5)),
+                              : context.themeTokens.surface2,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: isSelected ? const Color(0xFF3B82F6) : Colors.transparent,
@@ -318,13 +319,13 @@ class DailyStoryView extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: Container(
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF18181B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  color: context.themeTokens.surface,
+                  borderRadius: BorderRadius.circular(context.themeTokens.radius),
                   border: Border.all(
                     color: isSaved
                         ? color.withValues(alpha: 0.4)
-                        : (isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
-                    width: isSaved ? 1.5 : 1.0,
+                        : context.themeTokens.border,
+                    width: isSaved ? 1.5 : context.themeTokens.borderWidth,
                   ),
                 ),
                 padding: const EdgeInsets.all(16),
