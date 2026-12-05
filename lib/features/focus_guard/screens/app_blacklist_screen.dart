@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../theme_studio/models/theme_studio_tokens.dart';
 import '../providers/focus_guard_provider.dart';
 import 'prayer_intervention_screen.dart';
 
@@ -123,7 +124,7 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<FocusGuardProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     final blockedList = provider.blockedApps;
     final installedApps = provider.installedDeviceApps.where((app) {
@@ -135,7 +136,7 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
+      backgroundColor: tokens.bg,
       appBar: AppBar(
         title: const Text('Blocked Apps & Targets', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         actions: [
@@ -224,9 +225,9 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF18181B) : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                  color: tokens.surface,
+                  borderRadius: BorderRadius.circular(tokens.radius),
+                  border: Border.all(color: tokens.border, width: tokens.borderWidth),
                 ),
                 child: Row(
                   children: [
@@ -295,11 +296,11 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
                 hintText: 'Search installed games, social apps...',
                 prefixIcon: const Icon(LucideIcons.search, size: 18),
                 filled: true,
-                fillColor: isDark ? const Color(0xFF18181B) : Colors.white,
+                fillColor: tokens.surface,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                  borderRadius: BorderRadius.circular(tokens.radius),
+                  borderSide: BorderSide(color: tokens.border),
                 ),
               ),
             ),
@@ -311,8 +312,8 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
                 padding: const EdgeInsets.all(20),
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF18181B) : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  color: tokens.surface,
+                  borderRadius: BorderRadius.circular(tokens.radius),
                 ),
                 child: Center(
                   child: Text(
@@ -336,9 +337,9 @@ class _AppBlacklistScreenState extends State<AppBlacklistScreen> {
                     margin: const EdgeInsets.only(bottom: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF141416) : Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                      color: tokens.surface,
+                      borderRadius: BorderRadius.circular(tokens.radius),
+                      border: Border.all(color: tokens.border, width: tokens.borderWidth),
                     ),
                     child: Row(
                       children: [

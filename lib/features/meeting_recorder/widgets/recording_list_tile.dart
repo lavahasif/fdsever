@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/meeting_recording.dart';
 import 'rename_dialog.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class RecordingListTile extends StatelessWidget {
   final MeetingRecording recording;
@@ -51,6 +52,7 @@ class RecordingListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.themeTokens;
     return InkWell(
       onTap: () {
         if (isSelectionMode) {
@@ -66,13 +68,13 @@ class RecordingListTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? const Color(0xFF1E293B).withValues(alpha: 0.7)
-              : const Color(0xFF18181B), // Shadcn Card/Surface
-          borderRadius: BorderRadius.circular(14),
+              : tokens.surface,
+          borderRadius: BorderRadius.circular(tokens.radius),
           border: Border.all(
             color: isSelected
                 ? const Color(0xFF38BDF8)
-                : (isPlaying ? const Color(0xFF2563EB) : const Color(0xFF27272A)),
-            width: isSelected || isPlaying ? 1.5 : 1.0,
+                : (isPlaying ? const Color(0xFF2563EB) : tokens.border),
+            width: isSelected || isPlaying ? 1.5 : tokens.borderWidth,
           ),
         ),
         child: Padding(
@@ -91,7 +93,7 @@ class RecordingListTile extends StatelessWidget {
                         height: 24,
                         margin: const EdgeInsets.only(right: 12),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF2563EB) : const Color(0xFF09090B),
+                          color: isSelected ? const Color(0xFF2563EB) : tokens.bg,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: isSelected ? const Color(0xFF38BDF8) : const Color(0xFF3F3F46),
@@ -213,11 +215,11 @@ class RecordingListTile extends StatelessWidget {
 
                     // More Popup Menu
                     PopupMenuButton<String>(
-                      icon: const Icon(LucideIcons.ellipsisVertical, color: Color(0xFF71717A), size: 16),
-                      color: const Color(0xFF18181B),
+                      icon: Icon(LucideIcons.ellipsisVertical, color: tokens.muted, size: 16),
+                      color: tokens.surface,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        side: const BorderSide(color: Color(0xFF27272A)),
+                        borderRadius: BorderRadius.circular(tokens.radius),
+                        side: BorderSide(color: tokens.border),
                       ),
                       onSelected: (val) {
                         if (val == 'play') {
@@ -405,9 +407,9 @@ class RecordingListTile extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF09090B),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF27272A)),
+                    color: tokens.bg,
+                    borderRadius: BorderRadius.circular(tokens.radius),
+                    border: Border.all(color: tokens.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,10 +451,10 @@ class RecordingListTile extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF101014),
-                    borderRadius: BorderRadius.circular(10),
+                    color: tokens.surface2,
+                    borderRadius: BorderRadius.circular(tokens.radius),
                     border: Border.all(
-                      color: isPlaying ? const Color(0xFF38BDF8).withValues(alpha: 0.4) : const Color(0xFF27272A),
+                      color: isPlaying ? const Color(0xFF38BDF8).withValues(alpha: 0.4) : tokens.border,
                     ),
                   ),
                   child: Column(
@@ -514,7 +516,7 @@ class RecordingListTile extends StatelessWidget {
                           thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                           overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
                           activeTrackColor: const Color(0xFF38BDF8),
-                          inactiveTrackColor: const Color(0xFF27272A),
+                          inactiveTrackColor: tokens.border,
                           thumbColor: const Color(0xFF38BDF8),
                         ),
                         child: Slider(
@@ -572,23 +574,28 @@ class RecordingListTile extends StatelessWidget {
   }
 
   Widget _buildInfoBadge(IconData icon, String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-      decoration: BoxDecoration(
-        color: const Color(0xFF27272A),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11, color: const Color(0xFF71717A)),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: const TextStyle(color: Color(0xFFD4D4D8), fontSize: 11, fontWeight: FontWeight.w500),
+    return Builder(
+      builder: (context) {
+        final tokens = context.themeTokens;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+          decoration: BoxDecoration(
+            color: tokens.surface2,
+            borderRadius: BorderRadius.circular(6),
           ),
-        ],
-      ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 11, color: tokens.muted),
+              const SizedBox(width: 4),
+              Text(
+                text,
+                style: TextStyle(color: tokens.fg, fontSize: 11, fontWeight: FontWeight.w500),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -623,37 +630,38 @@ class RecordingListTile extends StatelessWidget {
     final notesCtrl = TextEditingController(text: recording.notes);
     final tagsCtrl = TextEditingController(text: recording.tags);
 
+    final tokens = context.themeTokens;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF18181B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Notes & Tags', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: tokens.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.radius)),
+        title: Text('Notes & Tags', style: TextStyle(color: tokens.fg, fontWeight: FontWeight.bold)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: tagsCtrl,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: tokens.fg),
               decoration: InputDecoration(
                 labelText: 'Tags (e.g. #strategy, #standup)',
-                labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                labelStyle: TextStyle(color: tokens.muted),
                 filled: true,
-                fillColor: const Color(0xFF09090B),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                fillColor: tokens.bg,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(tokens.radius)),
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: notesCtrl,
               maxLines: 3,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: tokens.fg),
               decoration: InputDecoration(
                 labelText: 'Meeting Notes / Highlights',
-                labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                labelStyle: TextStyle(color: tokens.muted),
                 filled: true,
-                fillColor: const Color(0xFF09090B),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                fillColor: tokens.bg,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(tokens.radius)),
               ),
             ),
           ],
@@ -677,15 +685,16 @@ class RecordingListTile extends StatelessWidget {
   }
 
   void _showDeleteConfirmation(BuildContext context) {
+    final tokens = context.themeTokens;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF18181B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Recording?', style: TextStyle(color: Colors.white)),
+        backgroundColor: tokens.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.radius)),
+        title: Text('Delete Recording?', style: TextStyle(color: tokens.fg)),
         content: Text(
           'This will permanently delete "${recording.title}" and its audio file from device storage.',
-          style: const TextStyle(color: Color(0xFF94A3B8)),
+          style: TextStyle(color: tokens.muted),
         ),
         actions: [
           TextButton(

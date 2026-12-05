@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../theme_studio/models/theme_studio_tokens.dart';
 import '../providers/apk_installer_provider.dart';
 import '../widgets/install_progress_card.dart';
 
@@ -48,12 +49,13 @@ class _ApkInstallerScreenState extends State<ApkInstallerScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ApkInstallerProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
+    final isDark = tokens.isDarkSurface;
 
-    final primaryTextColor = isDark ? const Color(0xFFFAFAFA) : const Color(0xFF09090B);
-    final mutedTextColor = isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A);
-    final cardBgColor = isDark ? const Color(0xFF18181B) : Colors.white;
-    final cardBorderColor = isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7);
+    final primaryTextColor = tokens.fg;
+    final mutedTextColor = tokens.muted;
+    final cardBgColor = tokens.surface;
+    final cardBorderColor = tokens.border;
 
     if (_ipController.text != provider.pcIp && !provider.isConnected) {
       _ipController.text = provider.pcIp;

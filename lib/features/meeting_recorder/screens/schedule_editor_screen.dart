@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/meeting_schedule.dart';
 import '../providers/meeting_schedule_provider.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class ScheduleEditorScreen extends StatefulWidget {
   final MeetingSchedule? existingSchedule;
@@ -67,14 +68,15 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final scheduleProvider = context.watch<MeetingScheduleProvider>();
+    final tokens = context.themeTokens;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F12),
+      backgroundColor: tokens.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF18181B),
+        backgroundColor: tokens.surface,
         title: Text(
           widget.existingSchedule != null ? 'Edit Focus Schedule' : 'New Focus Schedule',
-          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(color: tokens.fg, fontSize: 18, fontWeight: FontWeight.bold),
         ),
         actions: [
           TextButton(
@@ -104,10 +106,10 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                 hintText: 'e.g. Design Review & Standup',
                 hintStyle: const TextStyle(color: Color(0xFF64748B)),
                 filled: true,
-                fillColor: const Color(0xFF18181B),
+                fillColor: tokens.surface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF27272A)),
+                  borderRadius: BorderRadius.circular(tokens.radius),
+                  borderSide: BorderSide(color: tokens.border),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -159,8 +161,8 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
               min: 1,
               max: 8,
               divisions: 7,
-              activeColor: const Color(0xFF2563EB),
-              inactiveColor: const Color(0xFF27272A),
+              activeColor: tokens.accent,
+              inactiveColor: tokens.surface2,
               onChanged: (val) => setState(() => _alarmCount = val.toInt()),
             ),
             const SizedBox(height: 10),
@@ -169,9 +171,9 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF18181B),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF27272A)),
+                color: tokens.surface,
+                borderRadius: BorderRadius.circular(tokens.radius),
+                border: Border.all(color: tokens.border, width: tokens.borderWidth),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,8 +232,8 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF18181B),
-                borderRadius: BorderRadius.circular(14),
+                color: tokens.surface,
+                borderRadius: BorderRadius.circular(tokens.radius),
               ),
               child: Column(
                 children: [
@@ -240,7 +242,7 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                     current: _startAlarmMode,
                     onSelected: (m) => setState(() => _startAlarmMode = m),
                   ),
-                  const Divider(color: Color(0xFF27272A), height: 20),
+                  Divider(color: tokens.border, height: 20),
                   _buildModeSelector(
                     title: 'In-Between Nudges (Default: Vibrate)',
                     current: _nudgeAlarmMode,
@@ -260,8 +262,8 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF18181B),
-                borderRadius: BorderRadius.circular(14),
+                color: tokens.surface,
+                borderRadius: BorderRadius.circular(tokens.radius),
               ),
               child: Column(
                 children: [
@@ -295,11 +297,11 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                       ),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF27272A),
+                          backgroundColor: tokens.surface2,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         ),
-                        icon: const Icon(LucideIcons.folderOpen, size: 14, color: Colors.white),
-                        label: const Text('Pick Song', style: TextStyle(color: Colors.white, fontSize: 12)),
+                        icon: Icon(LucideIcons.folderOpen, size: 14, color: tokens.fg),
+                        label: Text('Pick Song', style: TextStyle(color: tokens.fg, fontSize: 12)),
                         onPressed: _pickSongFile,
                       ),
                     ],
@@ -351,8 +353,8 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF18181B),
-          border: const Border(top: BorderSide(color: Color(0xFF27272A))),
+          color: tokens.surface,
+          border: Border(top: BorderSide(color: tokens.border)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.5),
@@ -388,6 +390,7 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
   }
 
   Widget _buildTimePickerTile(String label, TimeOfDay time, ValueChanged<TimeOfDay> onSelected) {
+    final tokens = context.themeTokens;
     return GestureDetector(
       onTap: () async {
         final picked = await showTimePicker(context: context, initialTime: time);
@@ -396,14 +399,14 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF18181B),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF27272A)),
+          color: tokens.surface,
+          borderRadius: BorderRadius.circular(tokens.radius),
+          border: Border.all(color: tokens.border, width: tokens.borderWidth),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+            Text(label, style: TextStyle(color: tokens.muted, fontSize: 11)),
             const SizedBox(height: 4),
             Row(
               children: [
@@ -411,7 +414,7 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                 const SizedBox(width: 8),
                 Text(
                   _formatTime(time),
-                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: tokens.fg, fontSize: 15, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -437,19 +440,20 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
   }
 
   Widget _buildRepeatPresetChip(String label, int bitmask) {
+    final tokens = context.themeTokens;
     final selected = _repeatDays == bitmask;
     return ChoiceChip(
       label: Text(label),
       selected: selected,
       selectedColor: const Color(0xFF2563EB),
-      backgroundColor: const Color(0xFF18181B),
+      backgroundColor: tokens.surface,
       labelStyle: TextStyle(
-        color: selected ? Colors.white : const Color(0xFF94A3B8),
+        color: selected ? Colors.white : tokens.muted,
         fontSize: 12,
         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
       ),
       side: BorderSide(
-        color: selected ? const Color(0xFF38BDF8) : const Color(0xFF27272A),
+        color: selected ? const Color(0xFF38BDF8) : tokens.border,
       ),
       onSelected: (_) => setState(() => _repeatDays = bitmask),
     );

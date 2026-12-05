@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../core/services/crash_log_service.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class CrashLogsScreen extends StatefulWidget {
   const CrashLogsScreen({super.key});
@@ -73,11 +74,11 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
     final logs = _crashService.logs;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
+      backgroundColor: tokens.bg,
       appBar: AppBar(
         title: Row(
           children: [
@@ -148,11 +149,11 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
             ),
         ],
       ),
-      body: logs.isEmpty ? _buildEmptyState(isDark) : _buildLogsList(logs, isDark),
+      body: logs.isEmpty ? _buildEmptyState(tokens) : _buildLogsList(logs, tokens),
     );
   }
 
-  Widget _buildEmptyState(bool isDark) {
+  Widget _buildEmptyState(AppThemeTokens tokens) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -179,7 +180,7 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: isDark ? Colors.white70 : Colors.black54,
+                color: tokens.muted,
               ),
             ),
             const SizedBox(height: 24),
@@ -194,7 +195,7 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
     );
   }
 
-  Widget _buildLogsList(List<CrashLogItem> logs, bool isDark) {
+  Widget _buildLogsList(List<CrashLogItem> logs, AppThemeTokens tokens) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -203,11 +204,11 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: isDark
-                  ? [const Color(0xFF1E1B4B), const Color(0xFF18181B)]
-                  : [const Color(0xFFEEF2FF), Colors.white],
+              colors: tokens.isDarkSurface
+                  ? [const Color(0xFF1E1B4B), tokens.surface]
+                  : [const Color(0xFFEEF2FF), tokens.surface],
             ),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(tokens.radius),
             border: Border.all(color: const Color(0xFF6366F1).withAlpha(100)),
           ),
           child: Column(
@@ -239,7 +240,7 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
               const SizedBox(height: 8),
               Text(
                 'Copying generates a complete, structured prompt containing device specs, full stack traces, and preceding activity breadcrumbs formatted specifically for ChatGPT, Claude, or Gemini.',
-                style: TextStyle(fontSize: 12, color: isDark ? Colors.white70 : Colors.black87),
+                style: TextStyle(fontSize: 12, color: tokens.muted),
               ),
             ],
           ),
@@ -262,12 +263,12 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
         ),
         const SizedBox(height: 8),
 
-        ...logs.map((log) => _buildCrashCard(log, isDark)),
+        ...logs.map((log) => _buildCrashCard(log, tokens)),
       ],
     );
   }
 
-  Widget _buildCrashCard(CrashLogItem log, bool isDark) {
+  Widget _buildCrashCard(CrashLogItem log, AppThemeTokens tokens) {
     final isExpanded = _expandedItems.contains(log.id);
     final isNative = log.type.contains('NATIVE');
 
@@ -282,10 +283,10 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+        borderRadius: BorderRadius.circular(tokens.radius),
+        side: BorderSide(color: tokens.border, width: tokens.borderWidth),
       ),
-      color: isDark ? const Color(0xFF18181B) : Colors.white,
+      color: tokens.surface,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -316,7 +317,7 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
                 ),
                 Text(
                   log.timestamp,
-                  style: TextStyle(fontSize: 11, color: isDark ? Colors.white38 : Colors.black45),
+                  style: TextStyle(fontSize: 11, color: tokens.muted),
                 ),
               ],
             ),
@@ -327,7 +328,7 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
+                color: tokens.bg,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.red.withAlpha(30)),
               ),
@@ -346,12 +347,12 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
             // Device Context Pill
             Row(
               children: [
-                Icon(LucideIcons.smartphone, size: 13, color: isDark ? Colors.white54 : Colors.black45),
+                Icon(LucideIcons.smartphone, size: 13, color: tokens.muted),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     '${log.deviceModel} • ${log.osVersion}',
-                    style: TextStyle(fontSize: 11, color: isDark ? Colors.white54 : Colors.black54),
+                    style: TextStyle(fontSize: 11, color: tokens.muted),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -411,7 +412,7 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF09090B) : const Color(0xFFF9FAFB),
+                    color: tokens.bg,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Column(
@@ -436,7 +437,7 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF09090B) : const Color(0xFF1E293B),
+                  color: tokens.isDarkSurface ? tokens.bg : const Color(0xFF1E293B),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 constraints: const BoxConstraints(maxHeight: 250),

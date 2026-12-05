@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import '../../features/theme_studio/models/theme_studio_tokens.dart';
 
 class ResourceTelemetryModal extends StatelessWidget {
   final String activeFeature; // 'both', 'focus_guard', or 'auto_trail'
@@ -20,7 +21,7 @@ class ResourceTelemetryModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     return Container(
       constraints: BoxConstraints(
@@ -28,9 +29,9 @@ class ResourceTelemetryModal extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF101014) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+        color: tokens.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.radius + 10)),
+        border: Border.all(color: tokens.border, width: tokens.borderWidth),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -43,7 +44,7 @@ class ResourceTelemetryModal extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFD4D4D8),
+                  color: tokens.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -140,7 +141,7 @@ class ResourceTelemetryModal extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _buildAuditCard(
-              isDark: isDark,
+              isDark: tokens.isDarkSurface,
               items: [
                 _buildAuditRow(
                   label: 'Internet & Mobile Data Usage',
@@ -176,7 +177,7 @@ class ResourceTelemetryModal extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _buildAuditCard(
-              isDark: isDark,
+              isDark: tokens.isDarkSurface,
               items: [
                 _buildAuditRow(
                   label: 'Stationary Battery (Desk / Sleep)',
@@ -215,9 +216,9 @@ class ResourceTelemetryModal extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF18181B) : const Color(0xFFF4F4F5),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                color: tokens.surface2,
+                borderRadius: BorderRadius.circular(tokens.radius),
+                border: Border.all(color: tokens.border, width: tokens.borderWidth),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'theme_studio_presets.dart';
 
 class TypographyPairing {
   final String id;
@@ -18,6 +21,13 @@ class TypographyPairing {
 
   static const List<TypographyPairing> curated = [
     TypographyPairing(
+      id: 'debtfree-classic',
+      label: 'Life OS Classic (Plus Jakarta Sans + JetBrains Mono)',
+      displayFont: 'Plus Jakarta Sans',
+      bodyFont: 'Plus Jakarta Sans',
+      monoFont: 'JetBrains Mono',
+    ),
+    TypographyPairing(
       id: 'editorial-tech',
       label: 'Editorial Tech (Space Grotesk + Jakarta)',
       displayFont: 'Space Grotesk',
@@ -26,7 +36,7 @@ class TypographyPairing {
     ),
     TypographyPairing(
       id: 'luxury-serif',
-      label: 'Luxury Serif (Cormorant + Jakarta)',
+      label: 'Luxury Serif (Cormorant Garamond + Jakarta)',
       displayFont: 'Cormorant Garamond',
       bodyFont: 'Plus Jakarta Sans',
       monoFont: 'JetBrains Mono',
@@ -35,7 +45,7 @@ class TypographyPairing {
       id: 'brutalist-display',
       label: 'Brutalist Display (Syne + IBM Plex Mono)',
       displayFont: 'Syne',
-      bodyFont: 'Plus Jakarta Sans',
+      bodyFont: 'IBM Plex Mono',
       monoFont: 'IBM Plex Mono',
     ),
     TypographyPairing(
@@ -46,6 +56,54 @@ class TypographyPairing {
       monoFont: 'JetBrains Mono',
     ),
   ];
+
+  static TextStyle _safeGoogleFont(
+    String family, {
+    TextStyle? base,
+    FontWeight? fontWeight,
+    double? fontSize,
+    Color? color,
+  }) {
+    try {
+      return GoogleFonts.getFont(
+        family,
+        textStyle: base,
+        fontWeight: fontWeight,
+        fontSize: fontSize,
+        color: color,
+      );
+    } catch (_) {
+      return (base ?? const TextStyle()).copyWith(
+        fontFamily: family,
+        fontWeight: fontWeight,
+        fontSize: fontSize,
+        color: color,
+      );
+    }
+  }
+
+  TextTheme buildTextTheme(TextTheme base) {
+    final body = _safeGoogleFont(bodyFont, base: base.bodyMedium);
+    final display = _safeGoogleFont(displayFont, base: base.headlineMedium);
+
+    return base.copyWith(
+      displayLarge: display.copyWith(fontSize: base.displayLarge?.fontSize, fontWeight: FontWeight.w700),
+      displayMedium: display.copyWith(fontSize: base.displayMedium?.fontSize, fontWeight: FontWeight.w700),
+      displaySmall: display.copyWith(fontSize: base.displaySmall?.fontSize, fontWeight: FontWeight.w700),
+      headlineLarge: display.copyWith(fontSize: base.headlineLarge?.fontSize, fontWeight: FontWeight.w700),
+      headlineMedium: display.copyWith(fontSize: base.headlineMedium?.fontSize, fontWeight: FontWeight.w700),
+      headlineSmall: display.copyWith(fontSize: base.headlineSmall?.fontSize, fontWeight: FontWeight.w700),
+      titleLarge: display.copyWith(fontSize: base.titleLarge?.fontSize, fontWeight: FontWeight.w700),
+      titleMedium: body.copyWith(fontSize: base.titleMedium?.fontSize, fontWeight: FontWeight.w600),
+      titleSmall: body.copyWith(fontSize: base.titleSmall?.fontSize, fontWeight: FontWeight.w600),
+      bodyLarge: body.copyWith(fontSize: base.bodyLarge?.fontSize),
+      bodyMedium: body.copyWith(fontSize: base.bodyMedium?.fontSize),
+      bodySmall: body.copyWith(fontSize: base.bodySmall?.fontSize),
+      labelLarge: body.copyWith(fontSize: base.labelLarge?.fontSize, fontWeight: FontWeight.w600),
+      labelMedium: body.copyWith(fontSize: base.labelMedium?.fontSize, fontWeight: FontWeight.w600),
+      labelSmall: body.copyWith(fontSize: base.labelSmall?.fontSize),
+    );
+  }
 }
 
 class ThemeStudioColors {
@@ -168,10 +226,10 @@ class ThemeStudioGeometry {
 
   factory ThemeStudioGeometry.fromJson(Map<String, dynamic> json) {
     return ThemeStudioGeometry(
-      radiusPx: ((json['radiusPx'] as num?)?.toDouble() ?? 8.0).clamp(0.0, 18.0),
+      radiusPx: ((json['radiusPx'] as num?)?.toDouble() ?? 8.0).clamp(0.0, 24.0),
       borderWidthPx:
-          ((json['borderWidthPx'] as num?)?.toDouble() ?? 1.0).clamp(1.0, 3.0),
-      elevation: ((json['elevation'] as num?)?.toDouble() ?? 0.0).clamp(0.0, 12.0),
+          ((json['borderWidthPx'] as num?)?.toDouble() ?? 1.0).clamp(0.5, 3.0),
+      elevation: ((json['elevation'] as num?)?.toDouble() ?? 0.0).clamp(0.0, 8.0),
     );
   }
 }
@@ -223,6 +281,82 @@ class ThemeStudioConfig {
     );
   }
 
+  /// Adapts surface/foreground tokens cleanly when the user toggles Light/Dark mode
+  /// while preserving the active preset's accent and geometry.
+  ThemeStudioConfig adaptToBrightness(Brightness target) {
+    if (brightness == target) return this;
+
+    if (presetId == 'debtfree-default') {
+      if (target == Brightness.dark) {
+        return copyWith(
+          brightness: Brightness.dark,
+          colors: const ThemeStudioColors(
+            bg: Color(0xFF0F172A),
+            surface: Color(0xFF1E293B),
+            surface2: Color(0xFF334155),
+            border: Color(0xFF475569),
+            fg: Color(0xFFF8FAFC),
+            muted: Color(0xFF94A3B8),
+            accent: Color(0xFF6366F1),
+            accentFg: Color(0xFFFFFFFF),
+          ),
+        );
+      }
+      return ThemeStudioPresets.lifeOsDefault;
+    }
+
+    // If a curated preset is being switched back to its native brightness, restore exact colors.
+    final nativePreset = ThemeStudioPresets.all
+        .where((p) => p.presetId == presetId && p.brightness == target)
+        .firstOrNull;
+    if (nativePreset != null) {
+      return nativePreset.copyWith(
+        geometry: geometry,
+        typography: typography,
+        texture: texture,
+        motion: motion,
+      );
+    }
+
+    // Otherwise preserve the preset's accent and adapt surfaces & ink for contrast.
+    final preservedAccent = colors.accent;
+    final accentLuminance = preservedAccent.computeLuminance();
+    final safeAccent = (target == Brightness.light && accentLuminance > 0.78)
+        ? const Color(0xFF18181B)
+        : (target == Brightness.dark && accentLuminance < 0.08)
+            ? const Color(0xFFFAFAFA)
+            : preservedAccent;
+    final safeAccentFg =
+        safeAccent.computeLuminance() > 0.5 ? const Color(0xFF09090B) : Colors.white;
+
+    final adaptedColors = target == Brightness.dark
+        ? ThemeStudioColors(
+            bg: const Color(0xFF09090B),
+            surface: const Color(0xFF121215),
+            surface2: const Color(0xFF18181B),
+            border: const Color(0xFF27272A),
+            fg: const Color(0xFFFAFAFA),
+            muted: const Color(0xFFA1A1AA),
+            accent: safeAccent,
+            accentFg: safeAccentFg,
+          )
+        : ThemeStudioColors(
+            bg: const Color(0xFFF8FAFC),
+            surface: const Color(0xFFFFFFFF),
+            surface2: const Color(0xFFF1F5F9),
+            border: const Color(0xFFE2E8F0),
+            fg: const Color(0xFF0F172A),
+            muted: const Color(0xFF64748B),
+            accent: safeAccent,
+            accentFg: safeAccentFg,
+          );
+
+    return copyWith(
+      brightness: target,
+      colors: adaptedColors,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
         'presetId': presetId,
         'name': name,
@@ -252,8 +386,9 @@ class ThemeStudioConfig {
       final brightnessStr = (map['brightness'] as String? ?? 'dark').toLowerCase();
       final brightness =
           brightnessStr == 'light' ? Brightness.light : Brightness.dark;
-      final fallbackPreset =
-          brightness == Brightness.light ? neoBrutalistInk : obsidianLedger;
+      final fallbackPreset = brightness == Brightness.light
+          ? ThemeStudioPresets.lifeOsDefault
+          : ThemeStudioPresets.obsidianLedger;
 
       final colorsMap = map['colors'] is Map
           ? Map<String, dynamic>.from(map['colors'] as Map)
@@ -318,154 +453,20 @@ class ThemeStudioConfig {
         accentFg: colors.accentFg,
         radius: geometry.radiusPx,
         borderWidth: geometry.borderWidthPx,
+        elevation: geometry.elevation,
+        displayFont: typography.displayFont,
+        bodyFont: typography.bodyFont,
+        monoFont: typography.monoFont,
         texture: texture,
         motion: motion,
       );
 
-  // ─── Curated Starter Presets ──────────────────────────────────────────────
-
-  static const obsidianLedger = ThemeStudioConfig(
-    presetId: 'obsidian-editorial',
-    name: 'Obsidian Ledger',
-    tagline: 'Crisp monochromatic dark editorial with tabular precision',
-    brightness: Brightness.dark,
-    colors: ThemeStudioColors(
-      bg: Color(0xFF09090B),
-      surface: Color(0xFF121215),
-      surface2: Color(0xFF18181B),
-      border: Color(0xFF27272A),
-      fg: Color(0xFFFAFAFA),
-      muted: Color(0xFFA1A1AA),
-      accent: Color(0xFFFFFFFF),
-      accentFg: Color(0xFF09090B),
-    ),
-    geometry: ThemeStudioGeometry(radiusPx: 8, borderWidthPx: 1, elevation: 0),
-    typography: TypographyPairing(
-      id: 'editorial-tech',
-      label: 'Editorial Tech (Space Grotesk + Jakarta)',
-      displayFont: 'Space Grotesk',
-      bodyFont: 'Plus Jakarta Sans',
-      monoFont: 'JetBrains Mono',
-    ),
-    texture: 'grid',
-    motion: 'orchestrated',
-  );
-
-  static const desertGoldLuxury = ThemeStudioConfig(
-    presetId: 'desert-gold',
-    name: 'Desert Gold Luxury',
-    tagline: 'Warm obsidian bronze with burnished gold accents',
-    brightness: Brightness.dark,
-    colors: ThemeStudioColors(
-      bg: Color(0xFF13100D),
-      surface: Color(0xFF1C1713),
-      surface2: Color(0xFF26201A),
-      border: Color(0xFF3A3025),
-      fg: Color(0xFFF7F2EA),
-      muted: Color(0xFFB5A692),
-      accent: Color(0xFFD4AF37),
-      accentFg: Color(0xFF13100D),
-    ),
-    geometry: ThemeStudioGeometry(radiusPx: 12, borderWidthPx: 1, elevation: 0),
-    typography: TypographyPairing(
-      id: 'luxury-serif',
-      label: 'Luxury Serif (Cormorant + Jakarta)',
-      displayFont: 'Cormorant Garamond',
-      bodyFont: 'Plus Jakarta Sans',
-      monoFont: 'JetBrains Mono',
-    ),
-    texture: 'grain',
-    motion: 'orchestrated',
-  );
-
-  static const neoBrutalistInk = ThemeStudioConfig(
-    presetId: 'neo-brutalist',
-    name: 'Neo-Brutalist Ink',
-    tagline: 'Warm paper stock, crisp ink borders, and vermilion punch',
-    brightness: Brightness.light,
-    colors: ThemeStudioColors(
-      bg: Color(0xFFF4F1EA),
-      surface: Color(0xFFFFFFFF),
-      surface2: Color(0xFFEAE4D7),
-      border: Color(0xFF18181B),
-      fg: Color(0xFF111111),
-      muted: Color(0xFF52525B),
-      accent: Color(0xFFFF4D00),
-      accentFg: Color(0xFFFFFFFF),
-    ),
-    geometry: ThemeStudioGeometry(radiusPx: 0, borderWidthPx: 2, elevation: 0),
-    typography: TypographyPairing(
-      id: 'brutalist-display',
-      label: 'Brutalist Display (Syne + IBM Plex Mono)',
-      displayFont: 'Syne',
-      bodyFont: 'Plus Jakarta Sans',
-      monoFont: 'IBM Plex Mono',
-    ),
-    texture: 'none',
-    motion: 'subtle',
-  );
-
-  static const phosphorCrtTerminal = ThemeStudioConfig(
-    presetId: 'phosphor-crt',
-    name: 'Phosphor CRT Terminal',
-    tagline: 'Emerald phosphor glow with scanline atmosphere',
-    brightness: Brightness.dark,
-    colors: ThemeStudioColors(
-      bg: Color(0xFF050A07),
-      surface: Color(0xFF0A140E),
-      surface2: Color(0xFF102016),
-      border: Color(0xFF16402B),
-      fg: Color(0xFFE6FFF2),
-      muted: Color(0xFF6EE7B7),
-      accent: Color(0xFF34D399),
-      accentFg: Color(0xFF050A07),
-    ),
-    geometry: ThemeStudioGeometry(radiusPx: 4, borderWidthPx: 1, elevation: 0),
-    typography: TypographyPairing(
-      id: 'terminal-mono',
-      label: 'Terminal Mono (JetBrains Mono + Space Grotesk)',
-      displayFont: 'JetBrains Mono',
-      bodyFont: 'Space Grotesk',
-      monoFont: 'JetBrains Mono',
-    ),
-    texture: 'scanlines',
-    motion: 'subtle',
-  );
-
-  static const editorialAlabaster = ThemeStudioConfig(
-    presetId: 'editorial-alabaster',
-    name: 'Editorial Alabaster',
-    tagline: 'Sunlit archival paper with high-contrast charcoal ink',
-    brightness: Brightness.light,
-    colors: ThemeStudioColors(
-      bg: Color(0xFFFAF8F5),
-      surface: Color(0xFFFFFFFF),
-      surface2: Color(0xFFF1EDE6),
-      border: Color(0xFFE2DDD3),
-      fg: Color(0xFF181614),
-      muted: Color(0xFF6B655D),
-      accent: Color(0xFF181614),
-      accentFg: Color(0xFFFAF8F5),
-    ),
-    geometry: ThemeStudioGeometry(radiusPx: 10, borderWidthPx: 1, elevation: 0),
-    typography: TypographyPairing(
-      id: 'luxury-serif',
-      label: 'Luxury Serif (Cormorant + Jakarta)',
-      displayFont: 'Cormorant Garamond',
-      bodyFont: 'Plus Jakarta Sans',
-      monoFont: 'JetBrains Mono',
-    ),
-    texture: 'grain',
-    motion: 'orchestrated',
-  );
-
-  static const List<ThemeStudioConfig> presets = [
-    obsidianLedger,
-    desertGoldLuxury,
-    neoBrutalistInk,
-    phosphorCrtTerminal,
-    editorialAlabaster,
-  ];
+  static ThemeStudioConfig get obsidianLedger => ThemeStudioPresets.obsidianLedger;
+  static ThemeStudioConfig get desertGoldLuxury => ThemeStudioPresets.desertGoldLuxury;
+  static ThemeStudioConfig get neoBrutalistInk => ThemeStudioPresets.neoBrutalistInk;
+  static ThemeStudioConfig get phosphorCrtTerminal => ThemeStudioPresets.phosphorCrtTerminal;
+  static ThemeStudioConfig get editorialAlabaster => ThemeStudioPresets.editorialAlabaster;
+  static List<ThemeStudioConfig> get presets => ThemeStudioPresets.all;
 }
 
 class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
@@ -479,6 +480,10 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   final Color accentFg;
   final double radius;
   final double borderWidth;
+  final double elevation;
+  final String displayFont;
+  final String bodyFont;
+  final String monoFont;
   final String texture; // 'none' | 'grid' | 'grain' | 'scanlines'
   final String motion; // 'orchestrated' | 'subtle' | 'none'
 
@@ -493,18 +498,27 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     required this.accentFg,
     required this.radius,
     required this.borderWidth,
+    this.elevation = 0,
+    this.displayFont = 'Space Grotesk',
+    this.bodyFont = 'Plus Jakarta Sans',
+    this.monoFont = 'JetBrains Mono',
     required this.texture,
     required this.motion,
   });
 
-  Duration get transitionDuration {
+  bool get isDarkSurface => bg.computeLuminance() < 0.5;
+  Color get successColor => isDarkSurface ? const Color(0xFF34D399) : const Color(0xFF059669);
+  Color get dangerColor => isDarkSurface ? const Color(0xFFF87171) : const Color(0xFFDC2626);
+  Color get warningColor => isDarkSurface ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
+
+  Duration get motionDuration {
     switch (motion) {
       case 'none':
         return Duration.zero;
       case 'subtle':
         return const Duration(milliseconds: 140);
       default:
-        return const Duration(milliseconds: 280);
+        return const Duration(milliseconds: 260);
     }
   }
 
@@ -570,7 +584,11 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
         error: const Color(0xFFEF4444),
         onError: Colors.white,
       ),
-      cardTheme: CardThemeData(color: surface, elevation: 0, shape: shape),
+      cardTheme: CardThemeData(
+        color: surface,
+        elevation: elevation,
+        shape: shape,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface2,
@@ -596,6 +614,10 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     Color? accentFg,
     double? radius,
     double? borderWidth,
+    double? elevation,
+    String? displayFont,
+    String? bodyFont,
+    String? monoFont,
     String? texture,
     String? motion,
   }) =>
@@ -610,6 +632,10 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
         accentFg: accentFg ?? this.accentFg,
         radius: radius ?? this.radius,
         borderWidth: borderWidth ?? this.borderWidth,
+        elevation: elevation ?? this.elevation,
+        displayFont: displayFont ?? this.displayFont,
+        bodyFont: bodyFont ?? this.bodyFont,
+        monoFont: monoFont ?? this.monoFont,
         texture: texture ?? this.texture,
         motion: motion ?? this.motion,
       );
@@ -628,14 +654,31 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       accentFg: Color.lerp(accentFg, other.accentFg, t)!,
       radius: radius + (other.radius - radius) * t,
       borderWidth: borderWidth + (other.borderWidth - borderWidth) * t,
+      elevation: elevation + (other.elevation - elevation) * t,
+      displayFont: t < 0.5 ? displayFont : other.displayFont,
+      bodyFont: t < 0.5 ? bodyFont : other.bodyFont,
+      monoFont: t < 0.5 ? monoFont : other.monoFont,
       texture: t < 0.5 ? texture : other.texture,
       motion: t < 0.5 ? motion : other.motion,
     );
   }
 }
 
+/// Static bridge for accessing active Theme Studio tokens where no BuildContext is available.
+class ThemeStudioBridge {
+  ThemeStudioBridge._();
+
+  static AppThemeTokens tokens =
+      ThemeStudioPresets.obsidianLedger.toThemeExtension();
+  static bool isDefaultPreset = false;
+
+  static void sync(AppThemeTokens next, {required bool isDefault}) {
+    tokens = next;
+    isDefaultPreset = isDefault;
+  }
+}
+
 extension ThemeStudioContextExt on BuildContext {
   AppThemeTokens get themeTokens =>
-      Theme.of(this).extension<AppThemeTokens>() ??
-      ThemeStudioConfig.obsidianLedger.toThemeExtension();
+      Theme.of(this).extension<AppThemeTokens>() ?? ThemeStudioBridge.tokens;
 }

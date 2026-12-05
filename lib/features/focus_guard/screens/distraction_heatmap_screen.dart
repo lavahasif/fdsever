@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/audit_entry.dart';
 import '../services/audit_service.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 /// Geospatial Distraction Heatmap & Hardware Sensor Guard Dashboard.
 /// Implements Features #61, #62, #64, #65, #66, #69, and #70:
@@ -241,10 +242,10 @@ class _DistractionHeatmapScreenState extends State<DistractionHeatmapScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF18181B),
+        backgroundColor: context.themeTokens.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF27272A)),
+          borderRadius: BorderRadius.circular(context.themeTokens.radius),
+          side: BorderSide(color: context.themeTokens.border),
         ),
         title: const Text(
           '📶 Add Wi-Fi Auto-Shield SSID',
@@ -288,9 +289,9 @@ class _DistractionHeatmapScreenState extends State<DistractionHeatmapScreen>
   InputDecoration _dialogInputDec(String hint) {
     return InputDecoration(
       filled: true,
-      fillColor: const Color(0xFF27272A),
+      fillColor: context.themeTokens.surface2,
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF71717A)),
+      hintStyle: TextStyle(color: context.themeTokens.muted),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide.none,
@@ -301,14 +302,15 @@ class _DistractionHeatmapScreenState extends State<DistractionHeatmapScreen>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.themeTokens;
     return Scaffold(
-      backgroundColor: const Color(0xFF09090B),
+      backgroundColor: tokens.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF09090B),
-        title: const Text(
+        backgroundColor: tokens.bg,
+        title: Text(
           '🗺️ Geospatial & Kinetic Guard',
           style: TextStyle(
-            color: Colors.white,
+            color: tokens.fg,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -497,10 +499,10 @@ class _DistractionHeatmapScreenState extends State<DistractionHeatmapScreen>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(14),
+        color: context.themeTokens.surface,
+        borderRadius: BorderRadius.circular(context.themeTokens.radius),
         border: Border.all(
-          color: isActive ? accentColor.withValues(alpha: 0.5) : const Color(0xFF27272A),
+          color: isActive ? accentColor.withValues(alpha: 0.5) : context.themeTokens.border,
         ),
       ),
       child: Row(
@@ -682,9 +684,9 @@ class _DistractionHeatmapScreenState extends State<DistractionHeatmapScreen>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF18181B),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF27272A)),
+              color: context.themeTokens.surface,
+              borderRadius: BorderRadius.circular(context.themeTokens.radius),
+              border: Border.all(color: context.themeTokens.border),
             ),
             child: const Center(
               child: Text(
@@ -699,9 +701,9 @@ class _DistractionHeatmapScreenState extends State<DistractionHeatmapScreen>
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF18181B),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF27272A)),
+                color: context.themeTokens.surface,
+                borderRadius: BorderRadius.circular(context.themeTokens.radius),
+                border: Border.all(color: context.themeTokens.border),
               ),
               child: Row(
                 children: [
@@ -757,9 +759,9 @@ class _DistractionHeatmapScreenState extends State<DistractionHeatmapScreen>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF18181B),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF27272A)),
+              color: context.themeTokens.surface,
+              borderRadius: BorderRadius.circular(context.themeTokens.radius),
+              border: Border.all(color: context.themeTokens.border),
             ),
             child: const Center(
               child: Text(
@@ -774,11 +776,11 @@ class _DistractionHeatmapScreenState extends State<DistractionHeatmapScreen>
             runSpacing: 8,
             children: _wifiSsids.map((ssid) {
               return Chip(
-                backgroundColor: const Color(0xFF18181B),
+                backgroundColor: context.themeTokens.surface,
                 side: const BorderSide(color: Color(0xFF06B6D4)),
                 avatar: const Icon(Icons.wifi_rounded, color: Color(0xFF06B6D4), size: 16),
-                label: Text(ssid, style: const TextStyle(color: Colors.white, fontSize: 12)),
-                deleteIcon: const Icon(Icons.close, size: 14, color: Color(0xFFA1A1AA)),
+                label: Text(ssid, style: TextStyle(color: context.themeTokens.fg, fontSize: 12)),
+                deleteIcon: Icon(Icons.close, size: 14, color: context.themeTokens.muted),
                 onDeleted: () => _removeWifi(ssid),
               );
             }).toList(),

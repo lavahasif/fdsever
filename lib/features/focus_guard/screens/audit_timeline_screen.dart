@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/audit_entry.dart';
 import '../services/audit_service.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 /// Cryptographically chained Audit Trail Timeline Screen.
 /// Displays immutable SHA-256 blackbox event logs, integrity verification,
@@ -243,20 +244,21 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.themeTokens;
     return Scaffold(
-      backgroundColor: const Color(0xFF09090B),
+      backgroundColor: tokens.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF09090B),
-        title: const Text(
+        backgroundColor: tokens.bg,
+        title: Text(
           '📜 Blackbox Audit Trail',
           style: TextStyle(
-            color: Colors.white,
+            color: tokens.fg,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: tokens.fg),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -283,7 +285,7 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
           await _checkEmergencyStatus();
         },
         color: const Color(0xFF10B981),
-        backgroundColor: const Color(0xFF18181B),
+        backgroundColor: tokens.surface,
         child: Column(
           children: [
             // ─── Emergency Bypass Active Banner ───
@@ -470,13 +472,13 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
             style: const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
               filled: true,
-              fillColor: const Color(0xFF18181B),
+              fillColor: context.themeTokens.surface,
               hintText: 'Search by package, event, or hash...',
-              hintStyle: const TextStyle(color: Color(0xFF71717A), fontSize: 13),
-              prefixIcon: const Icon(Icons.search, color: Color(0xFF71717A), size: 18),
+              hintStyle: TextStyle(color: context.themeTokens.muted, fontSize: 13),
+              prefixIcon: Icon(Icons.search, color: context.themeTokens.muted, size: 18),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.clear, color: Color(0xFF71717A), size: 16),
+                      icon: Icon(Icons.clear, color: context.themeTokens.muted, size: 16),
                       onPressed: () {
                         _searchController.clear();
                         setState(() => _searchQuery = '');
@@ -484,12 +486,12 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
                     )
                   : null,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF27272A)),
+                borderRadius: BorderRadius.circular(context.themeTokens.radius),
+                borderSide: BorderSide(color: context.themeTokens.border),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF27272A)),
+                borderRadius: BorderRadius.circular(context.themeTokens.radius),
+                borderSide: BorderSide(color: context.themeTokens.border),
               ),
               contentPadding: const EdgeInsets.symmetric(vertical: 8),
             ),
@@ -517,9 +519,9 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
                   ),
                   selected: isSelected,
                   selectedColor: const Color(0xFF10B981).withValues(alpha: 0.2),
-                  backgroundColor: const Color(0xFF18181B),
+                  backgroundColor: context.themeTokens.surface,
                   side: BorderSide(
-                    color: isSelected ? const Color(0xFF10B981) : const Color(0xFF27272A),
+                    color: isSelected ? const Color(0xFF10B981) : context.themeTokens.border,
                   ),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   onSelected: (_) {
@@ -543,9 +545,9 @@ class _AuditTimelineScreenState extends State<AuditTimelineScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF27272A)),
+        color: context.themeTokens.surface,
+        borderRadius: BorderRadius.circular(context.themeTokens.radius),
+        border: Border.all(color: context.themeTokens.border, width: context.themeTokens.borderWidth),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/theme_studio_presets.dart';
 import '../models/theme_studio_tokens.dart';
 
 final themeStudioProvider =
@@ -10,28 +11,37 @@ final themeStudioProvider =
 );
 
 class ThemeStudioNotifier extends Notifier<ThemeStudioConfig> {
-  static const String _storageKey = 'fdserver_theme_studio_tokens_v1';
+  static const String _storageKey = 'theme_studio_config_v1';
+  static const String _legacyKey = 'fdserver_theme_studio_tokens_v1';
 
   @override
   ThemeStudioConfig build() {
     Future.microtask(_loadFromStorage);
-    return ThemeStudioConfig.obsidianLedger;
+    return ThemeStudioPresets.obsidianLedger;
   }
 
   Future<void> _loadFromStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_storageKey);
+      final raw = prefs.getString(_storageKey) ?? prefs.getString(_legacyKey);
       if (raw == null || raw.isEmpty) return;
       final parsed = ThemeStudioConfig.tryFromJsonString(raw);
       if (parsed != null) {
         state = parsed;
+        ThemeStudioBridge.sync(
+          parsed.toThemeExtension(),
+          isDefault: parsed.presetId == 'debtfree-default',
+        );
       }
     } catch (_) {}
   }
 
   Future<void> _save(ThemeStudioConfig next) async {
     state = next;
+    ThemeStudioBridge.sync(
+      next.toThemeExtension(),
+      isDefault: next.presetId == 'debtfree-default',
+    );
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_storageKey, next.toPrettyJson());
@@ -43,13 +53,7 @@ class ThemeStudioNotifier extends Notifier<ThemeStudioConfig> {
   }
 
   Future<void> setBrightness(Brightness brightness) async {
-    await _save(
-      state.copyWith(
-        presetId: 'custom',
-        name: 'Custom Theme',
-        brightness: brightness,
-      ),
-    );
+    await _save(state.adaptToBrightness(brightness));
   }
 
   Future<void> updateColor(String tokenName, Color color) async {
@@ -123,6 +127,6 @@ class ThemeStudioNotifier extends Notifier<ThemeStudioConfig> {
   String exportJson() => state.toPrettyJson();
 
   Future<void> resetToDefault() async {
-    await _save(ThemeStudioConfig.obsidianLedger);
+    await _save(ThemeStudioPresets.lifeOsDefault);
   }
 }

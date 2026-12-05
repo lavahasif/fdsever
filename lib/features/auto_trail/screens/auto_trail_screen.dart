@@ -11,6 +11,7 @@ import '../widgets/trail_map_view.dart';
 import '../widgets/trail_permission_banner.dart';
 import '../widgets/trail_timeline_card.dart';
 import '../widgets/trail_visit_card.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class AutoTrailScreen extends StatefulWidget {
   const AutoTrailScreen({super.key});
@@ -42,10 +43,9 @@ class _AutoTrailScreenState extends State<AutoTrailScreen> with SingleTickerProv
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF18181B) : Colors.white,
+            color: context.themeTokens.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           padding: const EdgeInsets.all(20),
@@ -174,7 +174,7 @@ class _AutoTrailScreenState extends State<AutoTrailScreen> with SingleTickerProv
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                    color: context.themeTokens.border,
                   ),
                 ),
               ),
@@ -254,10 +254,10 @@ class _AutoTrailScreenState extends State<AutoTrailScreen> with SingleTickerProv
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: context.themeTokens.surface,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+            color: context.themeTokens.border,
           ),
         ),
       ),
@@ -487,7 +487,7 @@ class _AutoTrailScreenState extends State<AutoTrailScreen> with SingleTickerProv
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
-                    color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                    color: context.themeTokens.border,
                   ),
                 ),
               ),
@@ -522,10 +522,10 @@ class _AutoTrailScreenState extends State<AutoTrailScreen> with SingleTickerProv
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF18181B) : Colors.white,
+              color: context.themeTokens.surface,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                color: context.themeTokens.border,
               ),
             ),
             child: Row(
@@ -696,7 +696,7 @@ class _AutoTrailScreenState extends State<AutoTrailScreen> with SingleTickerProv
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5),
+              color: context.themeTokens.surface2,
             ),
             child: Icon(
               LucideIcons.mapPinOff,

@@ -7,6 +7,7 @@ import '../../../core/services/crash_log_service.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../diagnostics/screens/crash_logs_screen.dart';
 import '../providers/proxy_provider.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class ProxyServerScreen extends StatefulWidget {
   final int initialTabIndex;
@@ -190,10 +191,10 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
               return Container(
                 padding: EdgeInsets.symmetric(horizontal: isCompact ? 12 : 20, vertical: 8),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF18181B) : const Color(0xFFFAFAFA),
+                  color: context.themeTokens.surface,
                   border: Border(
                     bottom: BorderSide(
-                      color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                      color: context.themeTokens.border,
                     ),
                   ),
                 ),
@@ -205,7 +206,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     labelColor: isDark ? Colors.white : Colors.black87,
-                    unselectedLabelColor: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                    unselectedLabelColor: context.themeTokens.muted,
                     indicatorColor: const Color(0xFF3B82F6),
                     indicatorSize: TabBarIndicatorSize.label,
                     tabs: [
@@ -251,7 +252,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                                  color: context.themeTokens.border,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -294,7 +295,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                                  color: context.themeTokens.border,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -586,10 +587,10 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
   Widget _buildHeroCard(BuildContext context, ProxyServerProvider proxy, bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: context.themeTokens.border,
         ),
         boxShadow: [
           BoxShadow(
@@ -610,7 +611,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                 decoration: BoxDecoration(
                   color: proxy.isRunning
                       ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                      : (isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5)),
+                      : (context.themeTokens.surface2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -659,7 +660,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                           : 'Configure IP and Port below, then start the proxy gateway.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                        color: context.themeTokens.muted,
                       ),
                     ),
                   ],
@@ -809,10 +810,10 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: context.themeTokens.border,
         ),
       ),
       child: Column(
@@ -828,7 +829,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                   title,
                   style: TextStyle(
                     fontSize: 11,
-                    color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                    color: context.themeTokens.muted,
                     fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -1068,10 +1069,10 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: context.themeTokens.border,
         ),
       ),
       child: Column(
@@ -1309,10 +1310,10 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
   Widget _buildReverseHeroCard(BuildContext context, ProxyServerProvider proxy, bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: context.themeTokens.border,
         ),
         boxShadow: [
           BoxShadow(
@@ -1333,7 +1334,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                 decoration: BoxDecoration(
                   color: proxy.isReverseProxyRunning
                       ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                      : (isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5)),
+                      : (context.themeTokens.surface2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -1382,7 +1383,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                           : 'Configure backend routes below, then start the reverse gateway.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                        color: context.themeTokens.muted,
                       ),
                     ),
                   ],
@@ -1566,7 +1567,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                     decoration: BoxDecoration(
-                                      color: isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5),
+                                      color: context.themeTokens.surface2,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
@@ -1824,10 +1825,10 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
+        color: context.themeTokens.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: context.themeTokens.border,
         ),
       ),
       child: Column(
@@ -1973,10 +1974,10 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
   // ==========================================
 
   Widget _buildTrafficDiverterTab(BuildContext context, ProxyServerProvider proxy, bool isDark) {
-    final primaryTextColor = isDark ? const Color(0xFFFAFAFA) : const Color(0xFF09090B);
-    final mutedTextColor = isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A);
-    final cardBgColor = isDark ? const Color(0xFF18181B) : Colors.white;
-    final cardBorderColor = isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7);
+    final primaryTextColor = context.themeTokens.fg;
+    final mutedTextColor = context.themeTokens.muted;
+    final cardBgColor = context.themeTokens.surface;
+    final cardBorderColor = context.themeTokens.border;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -3670,7 +3671,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5),
+                  color: context.themeTokens.surface2,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFE4E4E7)),
                 ),
@@ -3705,7 +3706,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5),
+                  color: context.themeTokens.surface2,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFE4E4E7)),
                 ),
@@ -4074,10 +4075,10 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF18181B) : Colors.white,
+            color: context.themeTokens.surface,
             border: Border(
               bottom: BorderSide(
-                color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                color: context.themeTokens.border,
               ),
             ),
           ),
@@ -4153,7 +4154,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                   itemCount: filteredLogs.length,
                   separatorBuilder: (_, _) => Divider(
                     height: 1,
-                    color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                    color: context.themeTokens.border,
                   ),
                   itemBuilder: (context, index) {
                     final log = filteredLogs[index];
@@ -4229,7 +4230,7 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5),
+                color: context.themeTokens.surface2,
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -4845,9 +4846,9 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
+                      color: context.themeTokens.bg,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                      border: Border.all(color: context.themeTokens.border),
                     ),
                     child: Row(
                       children: [
@@ -4942,9 +4943,9 @@ class _ProxyServerScreenState extends State<ProxyServerScreen> with SingleTicker
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
+        color: context.themeTokens.bg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+        border: Border.all(color: context.themeTokens.border),
       ),
       child: Row(
         children: [

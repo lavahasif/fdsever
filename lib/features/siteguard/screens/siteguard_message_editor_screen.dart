@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../providers/siteguard_providers.dart';
 import '../widgets/overlay_preview_card.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class SiteGuardMessageEditorScreen extends ConsumerStatefulWidget {
   const SiteGuardMessageEditorScreen({super.key});
@@ -34,7 +35,7 @@ class _SiteGuardMessageEditorScreenState
   Widget build(BuildContext context) {
     final state = ref.watch(siteGuardProvider);
     final notifier = ref.read(siteGuardProvider.notifier);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     if (!_initialized && !state.isLoading) {
       _controller.text = state.customMessage;
@@ -52,9 +53,9 @@ class _SiteGuardMessageEditorScreenState
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Shown full-screen over Opera the instant a blocked domain opens.',
-          style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA)),
+          style: TextStyle(fontSize: 12, color: tokens.muted),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -65,9 +66,9 @@ class _SiteGuardMessageEditorScreenState
           decoration: InputDecoration(
             hintText: 'Write a personal reminder...',
             filled: true,
-            fillColor: isDark ? const Color(0xFF18181B) : Colors.white,
+            fillColor: tokens.surface,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(tokens.radius),
             ),
           ),
         ),

@@ -3,15 +3,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../models/theme_studio_presets.dart';
 import '../models/theme_studio_tokens.dart';
 import '../providers/theme_studio_provider.dart';
 
-class ThemeStudioScreen extends ConsumerWidget {
+class ThemeStudioScreen extends ConsumerStatefulWidget {
   const ThemeStudioScreen({super.key});
+
+  @override
+  ConsumerState<ThemeStudioScreen> createState() => _ThemeStudioScreenState();
+}
+
+class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
+  String _presetFilter = 'all'; // 'all' | 'dark' | 'light'
+  String _searchQuery = '';
 
   Future<void> _showColorEditorDialog(
     BuildContext context,
-    WidgetRef ref,
     String tokenKey,
     String label,
     Color currentColor,
@@ -30,7 +38,7 @@ class ThemeStudioScreen extends ConsumerWidget {
       Color(0xFFFAFAFA),
       Color(0xFFA1A1AA),
       Color(0xFFFFFFFF),
-      Color(0xFF13100D),
+      Color(0xFF4F46E5),
       Color(0xFFD4AF37),
       Color(0xFFF4F1EA),
       Color(0xFFFF4D00),
@@ -44,7 +52,7 @@ class ThemeStudioScreen extends ConsumerWidget {
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) {
+        builder: (ctx, setDialogState) {
           final r = (working.r * 255).round();
           final g = (working.g * 255).round();
           final b = (working.b * 255).round();
@@ -83,24 +91,24 @@ class ThemeStudioScreen extends ConsumerWidget {
                     onChanged: (val) {
                       final parsed = ThemeStudioColors.hexToColor(val);
                       if (parsed != null) {
-                        setState(() {
+                        setDialogState(() {
                           working = parsed;
                           hexError = null;
                         });
                       } else {
-                        setState(() => hexError = 'Invalid hex');
+                        setDialogState(() => hexError = 'Invalid hex');
                       }
                     },
                   ),
                   const SizedBox(height: 10),
                   _rgbSlider('R', r, const Color(0xFFEF4444), (v) {
-                    setState(() => syncFromColor(Color.fromARGB(255, v, g, b)));
+                    setDialogState(() => syncFromColor(Color.fromARGB(255, v, g, b)));
                   }),
                   _rgbSlider('G', g, const Color(0xFF10B981), (v) {
-                    setState(() => syncFromColor(Color.fromARGB(255, r, v, b)));
+                    setDialogState(() => syncFromColor(Color.fromARGB(255, r, v, b)));
                   }),
                   _rgbSlider('B', b, const Color(0xFF3B82F6), (v) {
-                    setState(() => syncFromColor(Color.fromARGB(255, r, g, v)));
+                    setDialogState(() => syncFromColor(Color.fromARGB(255, r, g, v)));
                   }),
                   const SizedBox(height: 8),
                   Wrap(
@@ -108,7 +116,7 @@ class ThemeStudioScreen extends ConsumerWidget {
                     runSpacing: 8,
                     children: quickPalette.map((swatch) {
                       return GestureDetector(
-                        onTap: () => setState(() => syncFromColor(swatch)),
+                        onTap: () => setDialogState(() => syncFromColor(swatch)),
                         child: Container(
                           width: 26,
                           height: 26,
@@ -180,16 +188,13 @@ class ThemeStudioScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _showImportJsonDialog(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _showImportJsonDialog(BuildContext context) async {
     final ctrl = TextEditingController();
     String? err;
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
+        builder: (ctx, setDialogState) => AlertDialog(
           title: const Text('Import Theme JSON', style: TextStyle(fontSize: 16)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -217,7 +222,7 @@ class ThemeStudioScreen extends ConsumerWidget {
                     .read(themeStudioProvider.notifier)
                     .importFromJson(ctrl.text);
                 if (!ok) {
-                  setState(() => err = 'Invalid Theme Studio JSON schema');
+                  setDialogState(() => err = 'Invalid Theme Studio JSON schema');
                   return;
                 }
                 if (ctx.mounted) Navigator.of(ctx).pop();
@@ -232,10 +237,22 @@ class ThemeStudioScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final config = ref.watch(themeStudioProvider);
     final notifier = ref.read(themeStudioProvider.notifier);
     final c = config.colors;
+
+    final filteredPresets = ThemeStudioPresets.all.where((p) {
+      if (_presetFilter == 'dark' && p.brightness != Brightness.dark) return false;
+      if (_presetFilter == 'light' && p.brightness != Brightness.light) return false;
+      if (_searchQuery.isNotEmpty) {
+        final q = _searchQuery.toLowerCase();
+        return p.name.toLowerCase().contains(q) ||
+            p.tagline.toLowerCase().contains(q) ||
+            p.presetId.toLowerCase().contains(q);
+      }
+      return true;
+    }).toList();
 
     final semanticTokens = <(String, String, Color)>[
       ('bg', 'Background', c.bg),
@@ -253,7 +270,7 @@ class ThemeStudioScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: c.surface,
         foregroundColor: c.fg,
-        title: const Text('Theme Studio', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        title: const Text('Theme Studio (30 Presets)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         actions: [
           IconButton(
             tooltip: 'Reset to Default',
@@ -262,7 +279,7 @@ class ThemeStudioScreen extends ConsumerWidget {
               await notifier.resetToDefault();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Reset to Obsidian Ledger preset')),
+                  const SnackBar(content: Text('Reset to Life OS Default preset')),
                 );
               }
             },
@@ -273,113 +290,149 @@ class ThemeStudioScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // 1. Live Preview Card
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: c.surface,
+          Material(
+            color: c.surface,
+            elevation: config.geometry.elevation,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(config.geometry.radiusPx),
-              border: Border.all(
-                color: c.border,
-                width: config.geometry.borderWidthPx,
-              ),
+              side: BorderSide(color: c.border, width: config.geometry.borderWidthPx),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: c.surface2,
-                        borderRadius: BorderRadius.circular(config.geometry.radiusPx),
-                        border: Border.all(color: c.border),
-                      ),
-                      child: Text(
-                        config.name.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: c.muted,
-                          letterSpacing: 1.0,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: c.surface2,
+                          borderRadius: BorderRadius.circular(config.geometry.radiusPx),
+                          border: Border.all(color: c.border),
+                        ),
+                        child: Text(
+                          config.name.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: c.muted,
+                            letterSpacing: 1.0,
+                          ),
                         ),
                       ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '128.40 MB/s',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: c.accent,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Live Token Preview',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: c.fg,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${config.typography.displayFont} + ${config.typography.bodyFont} • ${config.texture} texture • ${config.motion} motion',
-                  style: TextStyle(fontSize: 12, color: c.muted),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: c.accent,
-                        borderRadius: BorderRadius.circular(config.geometry.radiusPx),
-                      ),
-                      child: Text(
-                        'Primary Action',
+                      const Spacer(),
+                      Text(
+                        '128.40 MB/s',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: c.accentFg,
+                          color: c.accent,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Live Token Preview',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: c.fg,
                     ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: c.surface2,
-                        borderRadius: BorderRadius.circular(config.geometry.radiusPx),
-                        border: Border.all(
-                          color: c.border,
-                          width: config.geometry.borderWidthPx,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${config.typography.displayFont} + ${config.typography.bodyFont} • ${config.texture} • ${config.motion}',
+                    style: TextStyle(fontSize: 12, color: c.muted),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: c.accent,
+                          borderRadius: BorderRadius.circular(config.geometry.radiusPx),
+                        ),
+                        child: Text(
+                          'Primary Action',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: c.accentFg,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        'Secondary',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: c.fg,
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: c.surface2,
+                          borderRadius: BorderRadius.circular(config.geometry.radiusPx),
+                          border: Border.all(
+                            color: c.border,
+                            width: config.geometry.borderWidthPx,
+                          ),
+                        ),
+                        child: Text(
+                          'Secondary',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: c.fg,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
 
           const SizedBox(height: 20),
 
-          // 2. Curated Aesthetic Presets
-          _sectionHeader('Aesthetic Presets', '5 art-directed themes with high-contrast tokens', c),
+          // 2. Filterable 30-Preset Grid
+          _sectionHeader(
+            'Aesthetic Presets (${filteredPresets.length}/30)',
+            'Filter by All / Dark / Light or search by name',
+            c,
+          ),
           const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                  decoration: InputDecoration(
+                    hintText: 'Search 30 presets (Linear, Stripe, Claude...)',
+                    prefixIcon: const Icon(LucideIcons.search, size: 16),
+                    isDense: true,
+                    filled: true,
+                    fillColor: c.surface2,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(config.geometry.radiusPx),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'all', label: Text('All (30)')),
+              ButtonSegment(value: 'dark', label: Text('Dark')),
+              ButtonSegment(value: 'light', label: Text('Light')),
+            ],
+            selected: {_presetFilter},
+            onSelectionChanged: (s) {
+              if (s.isNotEmpty) setState(() => _presetFilter = s.first);
+            },
+          ),
+          const SizedBox(height: 12),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -389,9 +442,9 @@ class ThemeStudioScreen extends ConsumerWidget {
               mainAxisSpacing: 10,
               childAspectRatio: 1.45,
             ),
-            itemCount: ThemeStudioConfig.presets.length,
+            itemCount: filteredPresets.length,
             itemBuilder: (context, index) {
-              final preset = ThemeStudioConfig.presets[index];
+              final preset = filteredPresets[index];
               final selected = config.presetId == preset.presetId;
               return InkWell(
                 borderRadius: BorderRadius.circular(preset.geometry.radiusPx),
@@ -462,7 +515,7 @@ class ThemeStudioScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Text('Base Brightness', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.fg)),
+                    Text('Adapt Brightness', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.fg)),
                     const Spacer(),
                     SegmentedButton<Brightness>(
                       segments: const [
@@ -484,7 +537,7 @@ class ThemeStudioScreen extends ConsumerWidget {
                     final (key, label, color) = item;
                     return InkWell(
                       borderRadius: BorderRadius.circular(8),
-                      onTap: () => _showColorEditorDialog(context, ref, key, label, color),
+                      onTap: () => _showColorEditorDialog(context, key, label, color),
                       child: Container(
                         width: 155,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -521,8 +574,8 @@ class ThemeStudioScreen extends ConsumerWidget {
 
           const SizedBox(height: 22),
 
-          // 4. Typography Pairing Selector
-          _sectionHeader('Typography Pairing', 'Display, Body, and Monospace pairings', c),
+          // 4. Typography Pairing Selector (5 pairings)
+          _sectionHeader('Typography Pairing (5 Curated)', 'Google Fonts Display, Body, and Monospace pairings', c),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(12),
@@ -556,7 +609,7 @@ class ThemeStudioScreen extends ConsumerWidget {
           const SizedBox(height: 22),
 
           // 5. Geometry & Atmosphere Controls
-          _sectionHeader('Geometry & Atmosphere', 'Corner radius, border weight, surface texture & motion', c),
+          _sectionHeader('Geometry & Atmosphere', 'Corner radius (0-24px), border (0.5-3px), elevation (0-8), texture & motion', c),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(14),
@@ -576,10 +629,10 @@ class ThemeStudioScreen extends ConsumerWidget {
                   ],
                 ),
                 Slider(
-                  value: config.geometry.radiusPx,
+                  value: config.geometry.radiusPx.clamp(0.0, 24.0),
                   min: 0,
-                  max: 18,
-                  divisions: 18,
+                  max: 24,
+                  divisions: 24,
                   onChanged: (v) => notifier.updateGeometry(radiusPx: v),
                 ),
                 const SizedBox(height: 6),
@@ -591,11 +644,26 @@ class ThemeStudioScreen extends ConsumerWidget {
                   ],
                 ),
                 Slider(
-                  value: config.geometry.borderWidthPx,
-                  min: 1,
-                  max: 3,
-                  divisions: 4,
+                  value: config.geometry.borderWidthPx.clamp(0.5, 3.0),
+                  min: 0.5,
+                  max: 3.0,
+                  divisions: 5,
                   onChanged: (v) => notifier.updateGeometry(borderWidthPx: v),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Text('Card Elevation', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.fg)),
+                    const Spacer(),
+                    Text('${config.geometry.elevation.round()}', style: TextStyle(fontSize: 12, color: c.muted)),
+                  ],
+                ),
+                Slider(
+                  value: config.geometry.elevation.clamp(0.0, 8.0),
+                  min: 0,
+                  max: 8,
+                  divisions: 8,
+                  onChanged: (v) => notifier.updateGeometry(elevation: v),
                 ),
                 const SizedBox(height: 10),
                 Text('Surface Texture', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.fg)),
@@ -650,7 +718,7 @@ class ThemeStudioScreen extends ConsumerWidget {
                 label: const Text('Copy Theme JSON'),
               ),
               OutlinedButton.icon(
-                onPressed: () => _showImportJsonDialog(context, ref),
+                onPressed: () => _showImportJsonDialog(context),
                 icon: const Icon(LucideIcons.download, size: 15),
                 label: const Text('Import JSON'),
               ),

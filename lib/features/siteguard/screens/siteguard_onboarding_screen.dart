@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../providers/siteguard_providers.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 /// 3-step SiteGuard Onboarding with:
 /// - Plain-language Prominent Disclosure shown BEFORE opening Accessibility Settings
@@ -27,8 +28,7 @@ class _SiteGuardOnboardingScreenState
     final state = ref.watch(siteGuardProvider);
     final channel = ref.read(siteGuardChannelProvider);
     final notifier = ref.read(siteGuardProvider.notifier);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(18),
@@ -51,17 +51,17 @@ class _SiteGuardOnboardingScreenState
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'SiteGuard Setup',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     Text(
                       '3 quick steps to protect your Android browsers',
-                      style: TextStyle(fontSize: 12, color: Color(0xFFA1A1AA)),
+                      style: TextStyle(fontSize: 12, color: tokens.muted),
                     ),
                   ],
                 ),
@@ -79,10 +79,11 @@ class _SiteGuardOnboardingScreenState
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF18181B) : Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              color: tokens.surface,
+              borderRadius: BorderRadius.circular(tokens.radius),
               border: Border.all(
-                color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                color: tokens.border,
+                width: tokens.borderWidth,
               ),
             ),
             child: Column(
@@ -139,9 +140,9 @@ class _SiteGuardOnboardingScreenState
 
           const SizedBox(height: 16),
 
-          if (_step == 0) _buildStep1Disclosure(isDark),
-          if (_step == 1) _buildStep2Accessibility(isDark, state, channel),
-          if (_step == 2) _buildStep3Reliability(isDark, state, channel, notifier),
+          if (_step == 0) _buildStep1Disclosure(tokens),
+          if (_step == 1) _buildStep2Accessibility(tokens, state, channel),
+          if (_step == 2) _buildStep3Reliability(tokens, state, channel, notifier),
 
           const SizedBox(height: 20),
 
@@ -175,6 +176,7 @@ class _SiteGuardOnboardingScreenState
   }
 
   Widget _stepPill(int index, String label) {
+    final tokens = context.themeTokens;
     final active = _step == index;
     final done = _step > index;
     return Expanded(
@@ -188,11 +190,11 @@ class _SiteGuardOnboardingScreenState
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
           decoration: BoxDecoration(
             color: active
-                ? const Color(0xFF10B981)
+                ? tokens.successColor
                 : (done
-                    ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                    : const Color(0xFF27272A)),
-            borderRadius: BorderRadius.circular(10),
+                    ? tokens.successColor.withValues(alpha: 0.2)
+                    : tokens.surface2),
+            borderRadius: BorderRadius.circular(tokens.radius),
           ),
           child: Text(
             label,
@@ -200,7 +202,7 @@ class _SiteGuardOnboardingScreenState
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.bold,
-              color: active ? Colors.black : Colors.white,
+              color: active ? Colors.black : tokens.fg,
             ),
           ),
         ),
@@ -233,14 +235,14 @@ class _SiteGuardOnboardingScreenState
     );
   }
 
-  Widget _buildStep1Disclosure(bool isDark) {
+  Widget _buildStep1Disclosure(AppThemeTokens tokens) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: const Color(0xFF10B981).withValues(alpha: 0.4),
+          color: tokens.successColor.withValues(alpha: 0.4),
         ),
       ),
       child: Column(
@@ -281,17 +283,18 @@ class _SiteGuardOnboardingScreenState
   }
 
   Widget _buildStep2Accessibility(
-    bool isDark,
+    AppThemeTokens tokens,
     dynamic state,
     dynamic channel,
   ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: tokens.border,
+          width: tokens.borderWidth,
         ),
       ),
       child: Column(
@@ -369,7 +372,7 @@ class _SiteGuardOnboardingScreenState
   }
 
   Widget _buildStep3Reliability(
-    bool isDark,
+    AppThemeTokens tokens,
     dynamic state,
     dynamic channel,
     dynamic notifier,
@@ -377,10 +380,11 @@ class _SiteGuardOnboardingScreenState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: tokens.border,
+          width: tokens.borderWidth,
         ),
       ),
       child: Column(

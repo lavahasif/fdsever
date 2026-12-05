@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../core/services/crash_log_service.dart';
 import '../../diagnostics/screens/crash_logs_screen.dart';
+import '../../theme_studio/providers/theme_studio_provider.dart';
 import '../../theme_studio/screens/theme_studio_screen.dart';
 import '../providers/settings_provider.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final TextEditingController _ipController;
   late final TextEditingController _portController;
   late final TextEditingController _timeoutController;
@@ -361,39 +363,59 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 22),
 
           // Theme Card
-          ShadCard(
-            title: const Text('Visual Appearance'),
-            description: const Text('Choose your preferred color theme.'),
-            child: Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  _themeOption(
-                    title: 'System',
-                    icon: LucideIcons.laptop,
-                    mode: ThemeMode.system,
-                    current: settingsProvider.themeMode,
-                    onTap: () => settingsProvider.setThemeMode(ThemeMode.system),
+          Builder(
+            builder: (context) {
+              final studioConfig = ref.watch(themeStudioProvider);
+              final studioNotifier = ref.read(themeStudioProvider.notifier);
+              final currentMode = studioConfig.brightness == Brightness.light
+                  ? ThemeMode.light
+                  : ThemeMode.dark;
+              return ShadCard(
+                title: const Text('Visual Appearance'),
+                description: Text('Active Theme: ${studioConfig.name}'),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      _themeOption(
+                        title: 'System',
+                        icon: LucideIcons.laptop,
+                        mode: ThemeMode.system,
+                        current: settingsProvider.themeMode,
+                        onTap: () {
+                          settingsProvider.setThemeMode(ThemeMode.system);
+                          studioNotifier.setBrightness(
+                            MediaQuery.platformBrightnessOf(context),
+                          );
+                        },
+                      ),
+                      _themeOption(
+                        title: 'Light',
+                        icon: LucideIcons.sun,
+                        mode: ThemeMode.light,
+                        current: currentMode,
+                        onTap: () {
+                          settingsProvider.setThemeMode(ThemeMode.light);
+                          studioNotifier.setBrightness(Brightness.light);
+                        },
+                      ),
+                      _themeOption(
+                        title: 'Dark',
+                        icon: LucideIcons.moon,
+                        mode: ThemeMode.dark,
+                        current: currentMode,
+                        onTap: () {
+                          settingsProvider.setThemeMode(ThemeMode.dark);
+                          studioNotifier.setBrightness(Brightness.dark);
+                        },
+                      ),
+                    ],
                   ),
-                  _themeOption(
-                    title: 'Light',
-                    icon: LucideIcons.sun,
-                    mode: ThemeMode.light,
-                    current: settingsProvider.themeMode,
-                    onTap: () => settingsProvider.setThemeMode(ThemeMode.light),
-                  ),
-                  _themeOption(
-                    title: 'Dark',
-                    icon: LucideIcons.moon,
-                    mode: ThemeMode.dark,
-                    current: settingsProvider.themeMode,
-                    onTap: () => settingsProvider.setThemeMode(ThemeMode.dark),
-                  ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
 
           const SizedBox(height: 22),

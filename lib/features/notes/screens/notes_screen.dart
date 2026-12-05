@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/models/note_item.dart';
 import '../providers/notes_provider.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -154,7 +155,7 @@ class _NotesScreenState extends State<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     final notesProvider = context.watch<NotesProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
@@ -191,12 +192,12 @@ class _NotesScreenState extends State<NotesScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5),
+                            color: tokens.surface2,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             '${notesProvider.notes.length}',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: tokens.fg),
                           ),
                         ),
                       ],
@@ -206,7 +207,7 @@ class _NotesScreenState extends State<NotesScreen> {
                       'Store notes, links, and code snippets locally. Automatically served via REST API at /notes.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                        color: tokens.muted,
                       ),
                     ),
                   ],
@@ -262,10 +263,11 @@ class _NotesScreenState extends State<NotesScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF18181B) : Colors.white,
-                borderRadius: BorderRadius.circular(14),
+                color: tokens.surface,
+                borderRadius: BorderRadius.circular(tokens.radius),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                  color: tokens.border,
+                  width: tokens.borderWidth,
                 ),
               ),
               child: Center(
@@ -294,7 +296,7 @@ class _NotesScreenState extends State<NotesScreen> {
                           : 'Add your first note to store credentials, endpoints, or documentation.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                        color: tokens.muted,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -335,10 +337,11 @@ class _NotesScreenState extends State<NotesScreen> {
                     return Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF18181B) : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
+                        color: tokens.surface,
+                        borderRadius: BorderRadius.circular(tokens.radius),
                         border: Border.all(
-                          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                          color: tokens.border,
+                          width: tokens.borderWidth,
                         ),
                         boxShadow: [
                           BoxShadow(
@@ -373,7 +376,7 @@ class _NotesScreenState extends State<NotesScreen> {
                                       _formatDate(note.createdAt),
                                       style: TextStyle(
                                         fontSize: 10,
-                                        color: isDark ? const Color(0xFF71717A) : const Color(0xFFA1A1AA),
+                                        color: tokens.muted,
                                       ),
                                     ),
                                   ],
@@ -424,7 +427,7 @@ class _NotesScreenState extends State<NotesScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 height: 1.4,
-                                color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF52525B),
+                                color: tokens.muted,
                               ),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,

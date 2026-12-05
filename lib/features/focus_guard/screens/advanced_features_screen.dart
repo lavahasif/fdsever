@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/advanced_feature.dart';
 import '../providers/focus_guard_provider.dart';
 import '../services/native_monitor_bridge.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 /// Hidden advanced features settings screen.
 /// Provides runtime toggles for all 60 features organized by category,
@@ -36,21 +37,22 @@ class _AdvancedFeaturesScreenState extends State<AdvancedFeaturesScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<FocusGuardProvider>();
     final featuresByCategory = getFeaturesByCategory();
+    final tokens = context.themeTokens;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF09090B),
+      backgroundColor: tokens.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF09090B),
-        title: const Text(
+        backgroundColor: tokens.bg,
+        title: Text(
           '⚙️ Advanced Features',
           style: TextStyle(
-            color: Colors.white,
+            color: tokens.fg,
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: tokens.fg),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -265,14 +267,15 @@ class _AdvancedFeaturesScreenState extends State<AdvancedFeaturesScreen> {
     final isEnabled = provider.isFeatureEnabled(feature.key);
     final batteryDot = _batteryImpactDot(feature.batteryImpact);
 
+    final tokens = context.themeTokens;
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(10),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
           color: isEnabled
-              ? const Color(0xFF27272A)
+              ? tokens.border
               : Colors.transparent,
         ),
       ),

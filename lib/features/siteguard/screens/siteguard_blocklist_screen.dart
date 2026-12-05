@@ -6,6 +6,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/domain_validator.dart';
 import '../providers/siteguard_providers.dart';
 import '../widgets/pin_and_dhikr_gate.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class SiteGuardBlocklistScreen extends ConsumerStatefulWidget {
   const SiteGuardBlocklistScreen({super.key});
@@ -153,7 +154,7 @@ class _SiteGuardBlocklistScreenState
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(siteGuardProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     final filtered = state.blocklist.where((d) {
       if (_searchQuery.isEmpty) return true;
@@ -186,9 +187,9 @@ class _SiteGuardBlocklistScreenState
                         errorText: _inputError,
                         prefixIcon: const Icon(LucideIcons.globe, size: 18),
                         filled: true,
-                        fillColor: isDark ? const Color(0xFF18181B) : Colors.white,
+                        fillColor: tokens.surface,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(tokens.radius),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -223,9 +224,9 @@ class _SiteGuardBlocklistScreenState
                         prefixIcon: const Icon(LucideIcons.search, size: 16),
                         isDense: true,
                         filled: true,
-                        fillColor: isDark ? const Color(0xFF18181B) : Colors.white,
+                        fillColor: tokens.surface,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(tokens.radius),
                         ),
                       ),
                     ),
@@ -251,7 +252,7 @@ class _SiteGuardBlocklistScreenState
                           ? 'No websites blocked yet.\nAdd a domain above (e.g. reddit.com or *.example.com).'
                           : 'No domains matching "$_searchQuery".',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFF71717A), fontSize: 13),
+                      style: TextStyle(color: tokens.muted, fontSize: 13),
                     ),
                   ),
                 )
@@ -276,12 +277,11 @@ class _SiteGuardBlocklistScreenState
                       ),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF18181B) : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          color: tokens.surface,
+                          borderRadius: BorderRadius.circular(tokens.radius),
                           border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF27272A)
-                                : const Color(0xFFE4E4E7),
+                            color: tokens.border,
+                            width: tokens.borderWidth,
                           ),
                         ),
                         child: ListTile(
@@ -289,24 +289,25 @@ class _SiteGuardBlocklistScreenState
                             domain.startsWith('*.')
                                 ? LucideIcons.asterisk
                                 : LucideIcons.shieldBan,
-                            color: const Color(0xFFEF4444),
+                            color: tokens.dangerColor,
                             size: 18,
                           ),
                           title: Text(
                             domain,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
+                              color: tokens.fg,
                             ),
                           ),
                           subtitle: Text(
                             domain.startsWith('*.')
                                 ? 'Blocks root & all subdomains'
                                 : 'Blocks exact domain & subdomains',
-                            style: const TextStyle(fontSize: 11, color: Color(0xFF71717A)),
+                            style: TextStyle(fontSize: 11, color: tokens.muted),
                           ),
                           trailing: IconButton(
-                            icon: const Icon(LucideIcons.trash2, size: 17, color: Color(0xFFEF4444)),
+                            icon: Icon(LucideIcons.trash2, size: 17, color: tokens.dangerColor),
                             tooltip: 'Remove',
                             onPressed: () => _handleRemoveDomain(domain),
                           ),

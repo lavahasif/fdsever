@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../network_scanner/providers/scanner_provider.dart';
 import '../providers/file_transfer_provider.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class FileTransferScreen extends StatefulWidget {
   const FileTransferScreen({super.key});
@@ -125,7 +126,7 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
   Widget build(BuildContext context) {
     final transferProvider = context.watch<FileTransferProvider>();
     final scannerProvider = context.watch<ScannerProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
@@ -158,7 +159,7 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
                       'Upload and stream local files over Wi-Fi to any FDServer endpoint without cloud dependencies.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                        color: tokens.muted,
                       ),
                     ),
                   ],
@@ -335,8 +336,8 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF18181B) : const Color(0xFFF4F4F5),
-                          borderRadius: BorderRadius.circular(8),
+                          color: tokens.surface2,
+                          borderRadius: BorderRadius.circular(tokens.radius),
                         ),
                         child: Row(
                           children: [
@@ -352,7 +353,7 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
                                     'Automatically remove local file once verified by remote server.',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                                      color: tokens.muted,
                                     ),
                                   ),
                                 ],
@@ -383,10 +384,10 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF18181B) : Colors.white,
-                borderRadius: BorderRadius.circular(14),
+                color: tokens.surface,
+                borderRadius: BorderRadius.circular(tokens.radius),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFD4D4D8),
+                  color: tokens.border,
                   style: BorderStyle.solid,
                   width: 1.5,
                 ),
@@ -413,7 +414,7 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                      color: tokens.muted,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -511,10 +512,11 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF18181B) : Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    color: tokens.surface,
+                    borderRadius: BorderRadius.circular(tokens.radius),
                     border: Border.all(
-                      color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                      color: tokens.border,
+                      width: tokens.borderWidth,
                     ),
                   ),
                   child: Row(
@@ -543,7 +545,7 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                   decoration: BoxDecoration(
-                                    color: isDark ? const Color(0xFF27272A) : const Color(0xFFF4F4F5),
+                                    color: tokens.surface2,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
@@ -560,7 +562,7 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
                                   file.formattedSize,
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A),
+                                    color: tokens.muted,
                                   ),
                                 ),
                               ],
@@ -590,12 +592,12 @@ class _FileTransferScreenState extends State<FileTransferScreen> {
               decoration: BoxDecoration(
                 color: transferProvider.isUploading
                     ? const Color(0xFF3B82F6).withValues(alpha: 0.1)
-                    : (isDark ? const Color(0xFF18181B) : const Color(0xFFF4F4F5)),
-                borderRadius: BorderRadius.circular(10),
+                    : tokens.surface2,
+                borderRadius: BorderRadius.circular(tokens.radius),
                 border: Border.all(
                   color: transferProvider.isUploading
                       ? const Color(0xFF3B82F6).withValues(alpha: 0.3)
-                      : (isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7)),
+                      : tokens.border,
                 ),
               ),
               child: Row(

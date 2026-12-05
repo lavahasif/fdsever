@@ -39,6 +39,7 @@ dependencies:
   provider: ^6.1.5+1
   flutter_riverpod: ^2.6.1
   crypto: ^3.0.6
+  google_fonts: ^6.2.1
   shelf: ^1.4.2
   shelf_router: ^1.1.4
   shelf_static: ^1.1.3

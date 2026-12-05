@@ -5,6 +5,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/call_recording_item.dart';
 import '../providers/call_recorder_provider.dart';
 import '../services/call_recorder_share_service.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class CallRecorderScreen extends StatefulWidget {
   const CallRecorderScreen({super.key});
@@ -45,11 +46,12 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CallRecorderProvider>();
+    final tokens = context.themeTokens;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F12),
+      backgroundColor: tokens.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF18181B),
+        backgroundColor: tokens.surface,
         title: Row(
           children: [
             Container(
@@ -277,6 +279,7 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
     final isRec = provider.isRecording;
     final isCallActive = provider.callState == 'OFFHOOK';
 
+    final tokens = context.themeTokens;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -285,12 +288,12 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isRec
-              ? [const Color(0xFF1E1015), const Color(0xFF18181B)]
-              : [const Color(0xFF18181B), const Color(0xFF141416)],
+              ? [const Color(0xFF1E1015), tokens.surface]
+              : [tokens.surface, tokens.surface2],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: isRec ? const Color(0xFFEF4444).withValues(alpha: 0.5) : const Color(0xFF27272A),
+          color: isRec ? tokens.dangerColor.withValues(alpha: 0.5) : tokens.border,
           width: 1.5,
         ),
       ),
@@ -304,8 +307,8 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: isCallActive
-                      ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                      : const Color(0xFF27272A),
+                      ? tokens.successColor.withValues(alpha: 0.15)
+                      : tokens.surface2,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: isCallActive
@@ -505,20 +508,21 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
   }
 
   Widget _buildSettingsCard(BuildContext context, CallRecorderProvider provider) {
+    final tokens = context.themeTokens;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF27272A)),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
+        border: Border.all(color: tokens.border, width: tokens.borderWidth),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Recording Configuration',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: tokens.fg),
           ),
           const SizedBox(height: 14),
 
@@ -753,19 +757,20 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
 
   // ── Search & Filter Direction Controls ─────────────────────────────
   Widget _buildSearchAndFilters(BuildContext context, CallRecorderProvider provider) {
+    final tokens = context.themeTokens;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Search bar
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF18181B),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF27272A)),
+            color: tokens.surface,
+            borderRadius: BorderRadius.circular(tokens.radius),
+            border: Border.all(color: tokens.border, width: tokens.borderWidth),
           ),
           child: TextField(
             controller: _searchCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: tokens.fg, fontSize: 13),
             onChanged: (val) => provider.setSearchQuery(val),
             decoration: InputDecoration(
               hintText: 'Search by contact, phone number, note...',
@@ -807,6 +812,7 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
   }
 
   Widget _buildFilterChip(String label, String directionKey, CallRecorderProvider provider, {IconData? icon}) {
+    final tokens = context.themeTokens;
     final isSelected = provider.filterDirection == directionKey;
     return GestureDetector(
       onTap: () => provider.setFilterDirection(directionKey),
@@ -814,10 +820,10 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF10B981).withValues(alpha: 0.15) : const Color(0xFF18181B),
+          color: isSelected ? tokens.successColor.withValues(alpha: 0.15) : tokens.surface,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? const Color(0xFF10B981) : const Color(0xFF27272A),
+            color: isSelected ? tokens.successColor : tokens.border,
             width: 1,
           ),
         ),
@@ -849,13 +855,14 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
     final count = _selectedPaths.length;
     final selectedItems = filtered.where((r) => _selectedPaths.contains(r.path)).toList();
 
+    final tokens = context.themeTokens;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.6), width: 1.2),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
+        border: Border.all(color: tokens.successColor.withValues(alpha: 0.6), width: 1.2),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF10B981).withValues(alpha: 0.1),
@@ -881,10 +888,10 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: allSelected ? const Color(0xFF10B981) : const Color(0xFF09090B),
+                    color: allSelected ? tokens.successColor : tokens.bg,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: allSelected ? const Color(0xFF10B981) : const Color(0xFF3F3F46),
+                      color: allSelected ? tokens.successColor : tokens.border,
                     ),
                   ),
                   child: allSelected
@@ -945,10 +952,10 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF18181B),
+        backgroundColor: context.themeTokens.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF27272A)),
+          borderRadius: BorderRadius.circular(context.themeTokens.radius),
+          side: BorderSide(color: context.themeTokens.border),
         ),
         title: const Text('Delete Selected Call Recordings?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
         content: Text(
@@ -986,9 +993,9 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
         width: double.infinity,
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: const Color(0xFF18181B),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF27272A)),
+          color: context.themeTokens.surface,
+          borderRadius: BorderRadius.circular(context.themeTokens.radius),
+          border: Border.all(color: context.themeTokens.border, width: context.themeTokens.borderWidth),
         ),
         child: Column(
           children: [
@@ -1065,16 +1072,16 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isChecked
-              ? const Color(0xFF10B981).withValues(alpha: 0.1)
-              : (isTrackActive ? const Color(0xFF1F1F23) : const Color(0xFF18181B)),
-          borderRadius: BorderRadius.circular(16),
+              ? context.themeTokens.successColor.withValues(alpha: 0.1)
+              : (isTrackActive ? context.themeTokens.surface2 : context.themeTokens.surface),
+          borderRadius: BorderRadius.circular(context.themeTokens.radius),
           border: Border.all(
             color: isChecked
-                ? const Color(0xFF10B981)
+                ? context.themeTokens.successColor
                 : (isTrackActive
-                    ? (isPlaying ? const Color(0xFF10B981) : const Color(0xFF3F3F46))
-                    : const Color(0xFF27272A)),
-            width: (isChecked || isTrackActive) ? 1.5 : 1.0,
+                    ? (isPlaying ? context.themeTokens.successColor : context.themeTokens.border)
+                    : context.themeTokens.border),
+            width: (isChecked || isTrackActive) ? 1.5 : context.themeTokens.borderWidth,
           ),
         ),
         child: Column(
@@ -1100,10 +1107,10 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
                       height: 22,
                       margin: const EdgeInsets.only(right: 12),
                       decoration: BoxDecoration(
-                        color: isChecked ? const Color(0xFF10B981) : const Color(0xFF09090B),
+                        color: isChecked ? context.themeTokens.successColor : context.themeTokens.bg,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: isChecked ? const Color(0xFF10B981) : const Color(0xFF3F3F46),
+                          color: isChecked ? context.themeTokens.successColor : context.themeTokens.border,
                         ),
                       ),
                       child: isChecked ? const Icon(LucideIcons.check, size: 15, color: Colors.black) : null,
@@ -1413,10 +1420,10 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF18181B),
+        backgroundColor: context.themeTokens.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF27272A)),
+          borderRadius: BorderRadius.circular(context.themeTokens.radius),
+          side: BorderSide(color: context.themeTokens.border),
         ),
         title: Row(
           children: [
@@ -1451,7 +1458,7 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
                   hintStyle: const TextStyle(color: Colors.white30),
                   prefixIcon: const Icon(LucideIcons.phone, size: 16, color: Color(0xFF10B981)),
                   filled: true,
-                  fillColor: const Color(0xFF27272A),
+                  fillColor: context.themeTokens.surface2,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
@@ -1467,7 +1474,7 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
                   hintStyle: const TextStyle(color: Colors.white30),
                   prefixIcon: const Icon(LucideIcons.user, size: 16, color: Colors.white60),
                   filled: true,
-                  fillColor: const Color(0xFF27272A),
+                  fillColor: context.themeTokens.surface2,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
@@ -1483,7 +1490,7 @@ class _CallRecorderScreenState extends State<CallRecorderScreen> with SingleTick
                   hintText: 'e.g. Discussed project delivery deadline',
                   hintStyle: const TextStyle(color: Colors.white30),
                   filled: true,
-                  fillColor: const Color(0xFF27272A),
+                  fillColor: context.themeTokens.surface2,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),

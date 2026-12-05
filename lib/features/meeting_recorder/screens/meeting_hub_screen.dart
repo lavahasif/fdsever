@@ -12,6 +12,7 @@ import '../widgets/recording_filter_sheet.dart';
 import '../widgets/recording_list_tile.dart';
 import '../widgets/schedule_card.dart';
 import 'schedule_editor_screen.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class MeetingHubScreen extends StatefulWidget {
   const MeetingHubScreen({super.key});
@@ -57,10 +58,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
         .where((r) => r.filePath == recorder.currentlyPlayingPath)
         .firstOrNull;
 
+    final tokens = context.themeTokens;
     return Scaffold(
-      backgroundColor: const Color(0xFF09090B), // Shadcn deep background
+      backgroundColor: tokens.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF18181B), // Shadcn surface
+        backgroundColor: tokens.surface,
         elevation: 0,
         title: Row(
           children: [
@@ -180,10 +182,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
   Widget _buildRecorderTab(BuildContext context, MeetingRecorderProvider recorder) {
     final recordings = recorder.recordings;
 
+    final tokens = context.themeTokens;
     return RefreshIndicator(
       onRefresh: () => recorder.loadRecordings(),
       color: const Color(0xFF38BDF8),
-      backgroundColor: const Color(0xFF18181B),
+      backgroundColor: tokens.surface,
       child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
@@ -228,11 +231,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                           )
                         : null,
                     filled: true,
-                    fillColor: const Color(0xFF18181B),
+                    fillColor: tokens.surface,
                     contentPadding: const EdgeInsets.symmetric(vertical: 10),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF27272A)),
+                      borderRadius: BorderRadius.circular(tokens.radius),
+                      borderSide: BorderSide(color: tokens.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -248,10 +251,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                 children: [
                   IconButton(
                     style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xFF18181B),
+                      backgroundColor: tokens.surface,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: Color(0xFF27272A)),
+                        borderRadius: BorderRadius.circular(tokens.radius),
+                        side: BorderSide(color: tokens.border),
                       ),
                     ),
                     icon: const Icon(LucideIcons.slidersHorizontal, color: Color(0xFF38BDF8), size: 19),
@@ -290,11 +293,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                 style: IconButton.styleFrom(
                   backgroundColor: _isSelectionMode
                       ? const Color(0xFF2563EB).withValues(alpha: 0.2)
-                      : const Color(0xFF18181B),
+                      : tokens.surface,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(tokens.radius),
                     side: BorderSide(
-                      color: _isSelectionMode ? const Color(0xFF38BDF8) : const Color(0xFF27272A),
+                      color: _isSelectionMode ? const Color(0xFF38BDF8) : tokens.border,
                     ),
                   ),
                 ),
@@ -408,11 +411,12 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
     final allSelected = recordings.isNotEmpty && _selectedIds.length == recordings.length;
     final count = _selectedIds.length;
 
+    final tokens = context.themeTokens;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B), // Shadcn Card surface
-        borderRadius: BorderRadius.circular(14),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.6), width: 1.2),
         boxShadow: [
           BoxShadow(
@@ -440,10 +444,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: allSelected ? const Color(0xFF2563EB) : const Color(0xFF09090B),
+                    color: allSelected ? const Color(0xFF2563EB) : tokens.bg,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: allSelected ? const Color(0xFF38BDF8) : const Color(0xFF3F3F46),
+                      color: allSelected ? const Color(0xFF38BDF8) : tokens.border,
                     ),
                   ),
                   child: allSelected
@@ -544,10 +548,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF18181B),
+        backgroundColor: context.themeTokens.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF27272A)),
+          borderRadius: BorderRadius.circular(context.themeTokens.radius),
+          side: BorderSide(color: context.themeTokens.border),
         ),
         title: const Text('Delete Selected Recordings?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
         content: Text(
@@ -600,10 +604,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF18181B),
+        backgroundColor: context.themeTokens.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF27272A)),
+          borderRadius: BorderRadius.circular(context.themeTokens.radius),
+          side: BorderSide(color: context.themeTokens.border),
         ),
         content: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -708,10 +712,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
       builder: (ctx) => StatefulBuilder(
         builder: (dialogCtx, setModalState) {
           return AlertDialog(
-            backgroundColor: const Color(0xFF18181B),
+            backgroundColor: context.themeTokens.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: Color(0xFF27272A)),
+              borderRadius: BorderRadius.circular(context.themeTokens.radius),
+              side: BorderSide(color: context.themeTokens.border),
             ),
             title: Row(
               children: [
@@ -750,10 +754,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                       hintText: 'AIzaSy...',
                       hintStyle: const TextStyle(color: Colors.white30),
                       filled: true,
-                      fillColor: const Color(0xFF09090B),
+                      fillColor: context.themeTokens.bg,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFF27272A)),
+                        borderSide: BorderSide(color: context.themeTokens.border),
                       ),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       suffixIcon: IconButton(
@@ -822,13 +826,14 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
   }
 
   Widget _buildTriggerStatusCard(MeetingRecorderProvider recorder) {
+    final tokens = context.themeTokens;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF18181B),
-        borderRadius: BorderRadius.circular(16),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: recorder.isStandby ? const Color(0xFF10B981).withValues(alpha: 0.5) : const Color(0xFF27272A),
+          color: recorder.isStandby ? tokens.successColor.withValues(alpha: 0.5) : tokens.border,
           width: 1.2,
         ),
       ),
@@ -840,8 +845,8 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: recorder.isStandby
-                      ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                      : const Color(0xFF27272A),
+                      ? tokens.successColor.withValues(alpha: 0.15)
+                      : tokens.surface2,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -879,9 +884,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF09090B),
+              color: tokens.bg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF27272A)),
+              border: Border.all(color: tokens.border),
             ),
             child: const Row(
               children: [
@@ -1007,16 +1012,16 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: Color(0xFF18181B),
+            decoration: BoxDecoration(
+              color: context.themeTokens.surface,
               shape: BoxShape.circle,
             ),
-            child: const Icon(LucideIcons.micOff, size: 36, color: Color(0xFF64748B)),
+            child: Icon(LucideIcons.micOff, size: 36, color: context.themeTokens.muted),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'No meeting recordings found',
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.themeTokens.fg, fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           const Text(
@@ -1033,10 +1038,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
   Widget _buildSchedulesTab(BuildContext context, MeetingScheduleProvider scheduler) {
     final schedules = scheduler.schedules;
 
+    final tokens = context.themeTokens;
     return RefreshIndicator(
       onRefresh: () => scheduler.loadSchedules(),
       color: const Color(0xFF38BDF8),
-      backgroundColor: const Color(0xFF18181B),
+      backgroundColor: tokens.surface,
       child: ListView(
         padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
@@ -1044,16 +1050,16 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF18181B),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF27272A)),
+              color: tokens.surface,
+              borderRadius: BorderRadius.circular(tokens.radius),
+              border: Border.all(color: tokens.border, width: tokens.borderWidth),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF09090B),
+                  decoration: BoxDecoration(
+                    color: tokens.bg,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(LucideIcons.sparkles, color: Color(0xFFF59E0B), size: 18),

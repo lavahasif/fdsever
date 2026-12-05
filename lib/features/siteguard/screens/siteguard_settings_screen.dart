@@ -7,6 +7,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../models/siteguard_models.dart';
 import '../providers/siteguard_providers.dart';
 import '../widgets/pin_and_dhikr_gate.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 class SiteGuardSettingsScreen extends ConsumerWidget {
   const SiteGuardSettingsScreen({super.key});
@@ -157,7 +158,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(siteGuardProvider);
     final notifier = ref.read(siteGuardProvider.notifier);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.themeTokens;
     final adbCommand =
         'adb shell pm grant ${state.packageName} android.permission.WRITE_SECURE_SETTINGS';
 
@@ -166,7 +167,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
       children: [
         // 1. Hybrid Diversion Mode
         _sectionCard(
-          isDark: isDark,
+          tokens: tokens,
           title: 'Block Diversion Behavior',
           subtitle: 'Choose what happens immediately after SiteGuard covers the browser',
           child: Column(
@@ -221,7 +222,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
 
         // 1b. Custom Video Source (used by blocked URLs, blocked apps & YouTube 10m kill)
         _sectionCard(
-          isDark: isDark,
+          tokens: tokens,
           title: 'Custom Video Player Source',
           subtitle: 'Automatically plays when opening a blocked app/URL (or when YouTube 10m limit hits)',
           child: Column(
@@ -231,10 +232,11 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF09090B) : const Color(0xFFF4F4F5),
-                  borderRadius: BorderRadius.circular(10),
+                  color: tokens.bg,
+                  borderRadius: BorderRadius.circular(tokens.radius),
                   border: Border.all(
-                    color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+                    color: tokens.border,
+                    width: tokens.borderWidth,
                   ),
                 ),
                 child: Row(
@@ -313,7 +315,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
 
         // 1c. YouTube 10-Minute Continuous Watch Auto-Kill
         _sectionCard(
-          isDark: isDark,
+          tokens: tokens,
           title: 'YouTube 10-Min Continuous Auto-Kill',
           subtitle: 'Stops, closes & destroys YouTube without asking after 10 continuous minutes — even when YouTube is unblocked (works in YouTube app & browsers)',
           child: SwitchListTile(
@@ -346,7 +348,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
 
         // 2. Overlay Exit Action
         _sectionCard(
-          isDark: isDark,
+          tokens: tokens,
           title: 'Overlay Exit Action',
           subtitle: 'Action performed to evict the blocked page from Opera',
           child: SegmentedButton<OverlayExitAction>(
@@ -364,7 +366,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
 
         // 3. Optional Second Layer: Local DNS VPN
         _sectionCard(
-          isDark: isDark,
+          tokens: tokens,
           title: 'Second Layer: Local DNS Shield (VPN)',
           subtitle: 'Blocks domains via local DNS NXDOMAIN even if Accessibility is OFF (off by default)',
           child: Column(
@@ -399,7 +401,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
 
         // 4. Impulsive-Edit Protection (PIN + 50-Dhikr)
         _sectionCard(
-          isDark: isDark,
+          tokens: tokens,
           title: 'Impulsive-Edit Protection',
           subtitle: 'Require PIN and/or 50 Dhikr to remove blocked domains or disable protections',
           child: Column(
@@ -459,7 +461,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
 
         // 5. Advanced Mode (WRITE_SECURE_SETTINGS via ADB)
         _sectionCard(
-          isDark: isDark,
+          tokens: tokens,
           title: 'Advanced Mode (ADB Auto Re-Enable)',
           subtitle: 'Automatically re-enables OperaGuardService if turned off',
           child: Column(
@@ -509,16 +511,16 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF09090B),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFF27272A)),
+                    color: tokens.bg,
+                    borderRadius: BorderRadius.circular(tokens.radius),
+                    border: Border.all(color: tokens.border, width: tokens.borderWidth),
                   ),
                   child: SelectableText(
                     adbCommand,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 11,
-                      color: Color(0xFF34D399),
+                      color: tokens.successColor,
                     ),
                   ),
                 ),
@@ -542,7 +544,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
 
         // 6. Diagnostics, Opera View IDs, Onboarding & Privacy
         _sectionCard(
-          isDark: isDark,
+          tokens: tokens,
           title: 'Configuration & Privacy',
           subtitle: 'Opera URL field IDs, setup wizard, and policy disclosure',
           child: Column(
@@ -580,7 +582,7 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
   }
 
   Widget _sectionCard({
-    required bool isDark,
+    required AppThemeTokens tokens,
     required String title,
     required String subtitle,
     required Widget child,
@@ -588,18 +590,19 @@ class SiteGuardSettingsScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF18181B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7),
+          color: tokens.border,
+          width: tokens.borderWidth,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+          Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: tokens.fg)),
           const SizedBox(height: 2),
-          Text(subtitle, style: const TextStyle(fontSize: 11.5, color: Color(0xFFA1A1AA))),
+          Text(subtitle, style: TextStyle(fontSize: 11.5, color: tokens.muted)),
           const SizedBox(height: 10),
           child,
         ],

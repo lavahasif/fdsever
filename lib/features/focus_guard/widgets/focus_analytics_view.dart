@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../providers/focus_guard_provider.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 
 /// Comprehensive Analytics & Insights View covering Focus Guard Features 11-20
 class FocusAnalyticsView extends StatelessWidget {
@@ -15,9 +16,10 @@ class FocusAnalyticsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgCard = isDark ? const Color(0xFF18181B) : Colors.white;
-    final borderColor = isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7);
-    final textMuted = isDark ? const Color(0xFFA1A1AA) : const Color(0xFF71717A);
+    final tokens = context.themeTokens;
+    final bgCard = tokens.surface;
+    final borderColor = tokens.border;
+    final textMuted = tokens.muted;
 
     return RefreshIndicator(
       onRefresh: () => provider.loadAnalytics(),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../providers/web_server_provider.dart';
+import '../../theme_studio/models/theme_studio_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -148,7 +149,7 @@ class _WebServerScreenState extends State<WebServerScreen> {
                         border: Border.all(
                           color: serverProvider.host == '0.0.0.0'
                               ? Colors.blue
-                              : const Color(0xFF27272A),
+                              : context.themeTokens.border,
                         ),
                       ),
                       child: Row(
@@ -190,7 +191,7 @@ class _WebServerScreenState extends State<WebServerScreen> {
                               : Colors.grey.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: isSelected ? Colors.green : const Color(0xFF27272A),
+                            color: isSelected ? Colors.green : context.themeTokens.border,
                           ),
                         ),
                         child: Row(

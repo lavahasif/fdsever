@@ -42,9 +42,10 @@ class AppTheme {
     final base = config.brightness == Brightness.dark
         ? ThemeData.dark(useMaterial3: true).textTheme
         : ThemeData.light(useMaterial3: true).textTheme;
+    final pairedTextTheme = config.typography.buildTextTheme(base);
     return config.toThemeExtension().toMaterialTheme(
           brightness: config.brightness,
-          textTheme: base,
+          textTheme: pairedTextTheme,
         );
   }
 
