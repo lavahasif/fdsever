@@ -40,7 +40,9 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
     return Container(
       decoration: BoxDecoration(
         color: tokens.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.radius + 10)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(tokens.radius + 10),
+        ),
       ),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: SingleChildScrollView(
@@ -62,13 +64,21 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(LucideIcons.slidersHorizontal, color: Color(0xFF38BDF8), size: 18),
-                    SizedBox(width: 8),
+                    const Icon(
+                      LucideIcons.slidersHorizontal,
+                      color: Color(0xFF38BDF8),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
                     Text(
                       'Filter & Sort Recordings',
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: tokens.fg,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -82,7 +92,10 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
                       _triggerFilter = 'all';
                     });
                   },
-                  child: const Text('Reset', style: TextStyle(color: Color(0xFFEF4444))),
+                  child: const Text(
+                    'Reset',
+                    style: TextStyle(color: Color(0xFFEF4444)),
+                  ),
                 ),
               ],
             ),
@@ -91,7 +104,11 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
             // 1. Sort By
             const Text(
               'SORT BY',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -111,7 +128,11 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
             // 2. Date Range
             const Text(
               'DATE RANGE',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Row(
@@ -119,12 +140,16 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
                 Expanded(
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFF334155)),
-                      backgroundColor: const Color(0xFF0F172A),
+                      foregroundColor: tokens.fg,
+                      side: BorderSide(color: tokens.border),
+                      backgroundColor: tokens.bg,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    icon: const Icon(LucideIcons.calendar, size: 16, color: Color(0xFF38BDF8)),
+                    icon: const Icon(
+                      LucideIcons.calendar,
+                      size: 16,
+                      color: Color(0xFF38BDF8),
+                    ),
                     label: Text(
                       _fromDate == null
                           ? 'From Date'
@@ -146,12 +171,16 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
                 Expanded(
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFF334155)),
-                      backgroundColor: const Color(0xFF0F172A),
+                      foregroundColor: tokens.fg,
+                      side: BorderSide(color: tokens.border),
+                      backgroundColor: tokens.bg,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    icon: const Icon(LucideIcons.calendar, size: 16, color: Color(0xFF38BDF8)),
+                    icon: const Icon(
+                      LucideIcons.calendar,
+                      size: 16,
+                      color: Color(0xFF38BDF8),
+                    ),
                     label: Text(
                       _toDate == null
                           ? 'To Date'
@@ -176,7 +205,11 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
             // 3. Time of Day
             const Text(
               'TIME OF DAY',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -184,10 +217,22 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
               runSpacing: 8,
               children: [
                 _buildTimeOfDayChip('Any Time', MeetingTimeOfDay.all),
-                _buildTimeOfDayChip('Morning (5am - 12pm)', MeetingTimeOfDay.morning),
-                _buildTimeOfDayChip('Afternoon (12pm - 5pm)', MeetingTimeOfDay.afternoon),
-                _buildTimeOfDayChip('Evening (5pm - 9pm)', MeetingTimeOfDay.evening),
-                _buildTimeOfDayChip('Night (9pm - 5am)', MeetingTimeOfDay.night),
+                _buildTimeOfDayChip(
+                  'Morning (5am - 12pm)',
+                  MeetingTimeOfDay.morning,
+                ),
+                _buildTimeOfDayChip(
+                  'Afternoon (12pm - 5pm)',
+                  MeetingTimeOfDay.afternoon,
+                ),
+                _buildTimeOfDayChip(
+                  'Evening (5pm - 9pm)',
+                  MeetingTimeOfDay.evening,
+                ),
+                _buildTimeOfDayChip(
+                  'Night (9pm - 5am)',
+                  MeetingTimeOfDay.night,
+                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -195,7 +240,11 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
             // 4. Trigger Source
             const Text(
               'TRIGGER SOURCE',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -216,7 +265,9 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2563EB),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 onPressed: () {
                   final newFilter = widget.currentFilter.copyWith(
@@ -231,7 +282,11 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
                 },
                 child: const Text(
                   'Apply Filters',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -242,57 +297,60 @@ class _RecordingFilterSheetState extends State<RecordingFilterSheet> {
   }
 
   Widget _buildSortChip(String label, MeetingSortBy value) {
+    final tokens = context.themeTokens;
     final selected = _sortBy == value;
     return ChoiceChip(
       label: Text(label),
       selected: selected,
       selectedColor: const Color(0xFF2563EB),
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: tokens.bg,
       labelStyle: TextStyle(
-        color: selected ? Colors.white : const Color(0xFF94A3B8),
+        color: selected ? Colors.white : tokens.muted,
         fontSize: 12,
         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
       ),
       side: BorderSide(
-        color: selected ? const Color(0xFF38BDF8) : const Color(0xFF334155),
+        color: selected ? const Color(0xFF38BDF8) : tokens.border,
       ),
       onSelected: (_) => setState(() => _sortBy = value),
     );
   }
 
   Widget _buildTimeOfDayChip(String label, MeetingTimeOfDay value) {
+    final tokens = context.themeTokens;
     final selected = _timeOfDay == value;
     return ChoiceChip(
       label: Text(label),
       selected: selected,
       selectedColor: const Color(0xFF2563EB),
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: tokens.bg,
       labelStyle: TextStyle(
-        color: selected ? Colors.white : const Color(0xFF94A3B8),
+        color: selected ? Colors.white : tokens.muted,
         fontSize: 12,
         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
       ),
       side: BorderSide(
-        color: selected ? const Color(0xFF38BDF8) : const Color(0xFF334155),
+        color: selected ? const Color(0xFF38BDF8) : tokens.border,
       ),
       onSelected: (_) => setState(() => _timeOfDay = value),
     );
   }
 
   Widget _buildTriggerChip(String label, String value) {
+    final tokens = context.themeTokens;
     final selected = _triggerFilter == value;
     return ChoiceChip(
       label: Text(label),
       selected: selected,
       selectedColor: const Color(0xFF2563EB),
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: tokens.bg,
       labelStyle: TextStyle(
-        color: selected ? Colors.white : const Color(0xFF94A3B8),
+        color: selected ? Colors.white : tokens.muted,
         fontSize: 12,
         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
       ),
       side: BorderSide(
-        color: selected ? const Color(0xFF38BDF8) : const Color(0xFF334155),
+        color: selected ? const Color(0xFF38BDF8) : tokens.border,
       ),
       onSelected: (_) => setState(() => _triggerFilter = value),
     );

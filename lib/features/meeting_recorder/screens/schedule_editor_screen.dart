@@ -32,8 +32,12 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
     super.initState();
     final s = widget.existingSchedule;
     _titleCtrl = TextEditingController(text: s?.title ?? 'Meeting Focus');
-    _startTime = s != null ? TimeOfDay(hour: s.startHour, minute: s.startMinute) : const TimeOfDay(hour: 9, minute: 0);
-    _endTime = s != null ? TimeOfDay(hour: s.endHour, minute: s.endMinute) : const TimeOfDay(hour: 10, minute: 0);
+    _startTime = s != null
+        ? TimeOfDay(hour: s.startHour, minute: s.startMinute)
+        : const TimeOfDay(hour: 9, minute: 0);
+    _endTime = s != null
+        ? TimeOfDay(hour: s.endHour, minute: s.endMinute)
+        : const TimeOfDay(hour: 10, minute: 0);
     _alarmCount = s?.alarmCount ?? 3;
     _repeatDays = s?.repeatDays ?? 0;
     _startAlarmMode = s?.startAlarmMode ?? 'ring';
@@ -75,33 +79,52 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
       appBar: AppBar(
         backgroundColor: tokens.surface,
         title: Text(
-          widget.existingSchedule != null ? 'Edit Focus Schedule' : 'New Focus Schedule',
-          style: TextStyle(color: tokens.fg, fontSize: 18, fontWeight: FontWeight.bold),
+          widget.existingSchedule != null
+              ? 'Edit Focus Schedule'
+              : 'New Focus Schedule',
+          style: TextStyle(
+            color: tokens.fg,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => _saveSchedule(scheduleProvider),
             child: const Text(
               'Save',
-              style: TextStyle(color: Color(0xFF38BDF8), fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF38BDF8),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(18, 18, 18, 32 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+          18,
+          18,
+          18,
+          32 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Title
             const Text(
               'MEETING TITLE',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _titleCtrl,
-              style: const TextStyle(color: Colors.white, fontSize: 15),
+              style: TextStyle(color: tokens.fg, fontSize: 15),
               decoration: InputDecoration(
                 hintText: 'e.g. Design Review & Standup',
                 hintStyle: const TextStyle(color: Color(0xFF64748B)),
@@ -113,7 +136,10 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF38BDF8), width: 1.5),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF38BDF8),
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),
@@ -122,13 +148,19 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
             // Start & End Time
             const Text(
               'MEETING WINDOW (START & END)',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
-                  child: _buildTimePickerTile('Start Time', _startTime, (picked) {
+                  child: _buildTimePickerTile('Start Time', _startTime, (
+                    picked,
+                  ) {
                     setState(() => _startTime = picked);
                   }),
                 ),
@@ -148,11 +180,19 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
               children: [
                 const Text(
                   'IN-BETWEEN REFOCUS NUDGES (N)',
-                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: Color(0xFF94A3B8),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
                   '$_alarmCount nudges',
-                  style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 14, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Color(0xFF38BDF8),
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -173,18 +213,29 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
               decoration: BoxDecoration(
                 color: tokens.surface,
                 borderRadius: BorderRadius.circular(tokens.radius),
-                border: Border.all(color: tokens.border, width: tokens.borderWidth),
+                border: Border.all(
+                  color: tokens.border,
+                  width: tokens.borderWidth,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(LucideIcons.gitCommitVertical, color: Color(0xFFF59E0B), size: 16),
-                      SizedBox(width: 8),
+                      const Icon(
+                        LucideIcons.gitCommitVertical,
+                        color: Color(0xFFF59E0B),
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
                       Text(
                         'Computed Evenly-Spaced Intervals',
-                        style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: tokens.fg,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -193,11 +244,20 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _buildTimelineChip('Start: ${_formatTime(_startTime)}', const Color(0xFF2563EB)),
-                      ..._computedNudges.map(
-                        (n) => _buildTimelineChip('Nudge: ${_formatTime(n)}', const Color(0xFFD97706)),
+                      _buildTimelineChip(
+                        'Start: ${_formatTime(_startTime)}',
+                        const Color(0xFF2563EB),
                       ),
-                      _buildTimelineChip('End: ${_formatTime(_endTime)}', const Color(0xFF475569)),
+                      ..._computedNudges.map(
+                        (n) => _buildTimelineChip(
+                          'Nudge: ${_formatTime(n)}',
+                          const Color(0xFFD97706),
+                        ),
+                      ),
+                      _buildTimelineChip(
+                        'End: ${_formatTime(_endTime)}',
+                        const Color(0xFF475569),
+                      ),
                     ],
                   ),
                 ],
@@ -208,7 +268,11 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
             // Repeat Days
             const Text(
               'REPEAT SCHEDULE',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -226,7 +290,11 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
             // Alarm Sound Modes
             const Text(
               'ALARM MODES',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Container(
@@ -256,7 +324,11 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
             // Ringtone / Song Picker
             const Text(
               'RINGTONE / CUSTOM SONG',
-              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFF94A3B8),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Container(
@@ -275,7 +347,11 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                           color: Color(0xFF0F172A),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(LucideIcons.music, color: Color(0xFF38BDF8), size: 16),
+                        child: const Icon(
+                          LucideIcons.music,
+                          color: Color(0xFF38BDF8),
+                          size: 16,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -284,13 +360,20 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                           children: [
                             Text(
                               _ringtoneName,
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                color: tokens.fg,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const Text(
                               'Plays up to 10 seconds max',
-                              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                              style: TextStyle(
+                                color: Color(0xFF94A3B8),
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -298,10 +381,20 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: tokens.surface2,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                         ),
-                        icon: Icon(LucideIcons.folderOpen, size: 14, color: tokens.fg),
-                        label: Text('Pick Song', style: TextStyle(color: tokens.fg, fontSize: 12)),
+                        icon: Icon(
+                          LucideIcons.folderOpen,
+                          size: 14,
+                          color: tokens.fg,
+                        ),
+                        label: Text(
+                          'Pick Song',
+                          style: TextStyle(color: tokens.fg, fontSize: 12),
+                        ),
                         onPressed: _pickSongFile,
                       ),
                     ],
@@ -311,7 +404,11 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                   // Volume & Test Audio
                   Row(
                     children: [
-                      const Icon(LucideIcons.volume2, size: 16, color: Color(0xFF94A3B8)),
+                      const Icon(
+                        LucideIcons.volume2,
+                        size: 16,
+                        color: Color(0xFF94A3B8),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Slider(
@@ -324,10 +421,16 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
                         ),
                       ),
                       IconButton(
-                        tooltip: scheduleProvider.isPreviewingAlarm ? 'Stop Preview' : 'Test Sound',
+                        tooltip: scheduleProvider.isPreviewingAlarm
+                            ? 'Stop Preview'
+                            : 'Test Sound',
                         icon: Icon(
-                          scheduleProvider.isPreviewingAlarm ? LucideIcons.square : LucideIcons.play,
-                          color: scheduleProvider.isPreviewingAlarm ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                          scheduleProvider.isPreviewingAlarm
+                              ? LucideIcons.square
+                              : LucideIcons.play,
+                          color: scheduleProvider.isPreviewingAlarm
+                              ? const Color(0xFFEF4444)
+                              : const Color(0xFF10B981),
                           size: 18,
                         ),
                         onPressed: () {
@@ -367,7 +470,10 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
           18,
           10,
           18,
-          12 + MediaQuery.paddingOf(context).bottom, // ALWAYS clears notch and gesture navigation bar
+          12 +
+              MediaQuery.paddingOf(
+                context,
+              ).bottom, // ALWAYS clears notch and gesture navigation bar
         ),
         child: SizedBox(
           width: double.infinity,
@@ -375,13 +481,19 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
           child: ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2563EB),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             icon: const Icon(LucideIcons.save, size: 18, color: Colors.white),
             onPressed: () => _saveSchedule(scheduleProvider),
             label: const Text(
               'Save Focus Schedule',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),
@@ -389,11 +501,18 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
     );
   }
 
-  Widget _buildTimePickerTile(String label, TimeOfDay time, ValueChanged<TimeOfDay> onSelected) {
+  Widget _buildTimePickerTile(
+    String label,
+    TimeOfDay time,
+    ValueChanged<TimeOfDay> onSelected,
+  ) {
     final tokens = context.themeTokens;
     return GestureDetector(
       onTap: () async {
-        final picked = await showTimePicker(context: context, initialTime: time);
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: time,
+        );
         if (picked != null) onSelected(picked);
       },
       child: Container(
@@ -410,11 +529,19 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(LucideIcons.clock, size: 16, color: Color(0xFF38BDF8)),
+                const Icon(
+                  LucideIcons.clock,
+                  size: 16,
+                  color: Color(0xFF38BDF8),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   _formatTime(time),
-                  style: TextStyle(color: tokens.fg, fontSize: 15, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: tokens.fg,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -434,7 +561,11 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -467,7 +598,14 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Color(0xFFCBD5E1),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -482,7 +620,12 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
     );
   }
 
-  Widget _buildModeChip(String label, String value, String current, ValueChanged<String> onSelected) {
+  Widget _buildModeChip(
+    String label,
+    String value,
+    String current,
+    ValueChanged<String> onSelected,
+  ) {
     final selected = current == value;
     return ChoiceChip(
       label: Text(label),
@@ -518,7 +661,9 @@ class _ScheduleEditorScreenState extends State<ScheduleEditorScreen> {
   }
 
   Future<void> _saveSchedule(MeetingScheduleProvider provider) async {
-    final title = _titleCtrl.text.trim().isEmpty ? 'Meeting Focus' : _titleCtrl.text.trim();
+    final title = _titleCtrl.text.trim().isEmpty
+        ? 'Meeting Focus'
+        : _titleCtrl.text.trim();
     final schedule = MeetingSchedule(
       id: widget.existingSchedule?.id ?? 0,
       title: title,

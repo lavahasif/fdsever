@@ -71,15 +71,21 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               decoration: BoxDecoration(
                 color: const Color(0xFF2563EB).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.3),
+                ),
               ),
-              child: const Icon(LucideIcons.mic, color: Color(0xFF38BDF8), size: 18),
+              child: const Icon(
+                LucideIcons.mic,
+                color: Color(0xFF38BDF8),
+                size: 18,
+              ),
             ),
             const SizedBox(width: 10),
-            const Text(
+            Text(
               'Meeting & Refocus Hub',
               style: TextStyle(
-                color: Colors.white,
+                color: tokens.fg,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.3,
@@ -90,7 +96,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
         actions: [
           IconButton(
             tooltip: 'Gemini AI Voice Settings',
-            icon: const Icon(LucideIcons.sparkles, size: 18, color: Color(0xFFA855F7)),
+            icon: const Icon(
+              LucideIcons.sparkles,
+              size: 18,
+              color: Color(0xFFA855F7),
+            ),
             onPressed: () => _showGeminiApiKeyDialog(context),
           ),
         ],
@@ -98,8 +108,8 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           controller: _tabController,
           indicatorColor: const Color(0xFF38BDF8),
           indicatorWeight: 2.5,
-          labelColor: Colors.white,
-          unselectedLabelColor: const Color(0xFF71717A),
+          labelColor: tokens.fg,
+          unselectedLabelColor: tokens.muted,
           tabs: [
             Tab(
               child: Row(
@@ -169,7 +179,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                     ? () => MeetingShareService.shareSingle(currentPlayingRec)
                     : null,
                 onWhatsAppShare: currentPlayingRec != null
-                    ? () => MeetingShareService.shareSingleToWhatsApp(currentPlayingRec)
+                    ? () => MeetingShareService.shareSingleToWhatsApp(
+                        currentPlayingRec,
+                      )
                     : null,
               ),
             ),
@@ -179,7 +191,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
   }
 
   // --- Tab 1: Recorder & Library ---
-  Widget _buildRecorderTab(BuildContext context, MeetingRecorderProvider recorder) {
+  Widget _buildRecorderTab(
+    BuildContext context,
+    MeetingRecorderProvider recorder,
+  ) {
     final recordings = recorder.recordings;
 
     final tokens = context.themeTokens;
@@ -192,7 +207,8 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           16,
           16,
           16,
-          (recorder.currentlyPlayingPath.isNotEmpty ? 130 : 24) + MediaQuery.paddingOf(context).bottom,
+          (recorder.currentlyPlayingPath.isNotEmpty ? 130 : 24) +
+              MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           // 1. Instant Trigger Ready Card
@@ -213,20 +229,35 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               Expanded(
                 child: TextField(
                   controller: _searchCtrl,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: TextStyle(color: tokens.fg, fontSize: 14),
                   onChanged: (val) {
-                    recorder.setFilter(recorder.filter.copyWith(searchQuery: val));
+                    recorder.setFilter(
+                      recorder.filter.copyWith(searchQuery: val),
+                    );
                   },
                   decoration: InputDecoration(
                     hintText: 'Search title, notes, #tags...',
-                    hintStyle: const TextStyle(color: Color(0xFF71717A), fontSize: 13),
-                    prefixIcon: const Icon(LucideIcons.search, color: Color(0xFF71717A), size: 18),
+                    hintStyle: const TextStyle(
+                      color: Color(0xFF71717A),
+                      fontSize: 13,
+                    ),
+                    prefixIcon: const Icon(
+                      LucideIcons.search,
+                      color: Color(0xFF71717A),
+                      size: 18,
+                    ),
                     suffixIcon: _searchCtrl.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(LucideIcons.x, size: 16, color: Color(0xFFA1A1AA)),
+                            icon: const Icon(
+                              LucideIcons.x,
+                              size: 16,
+                              color: Color(0xFFA1A1AA),
+                            ),
                             onPressed: () {
                               _searchCtrl.clear();
-                              recorder.setFilter(recorder.filter.copyWith(searchQuery: ''));
+                              recorder.setFilter(
+                                recorder.filter.copyWith(searchQuery: ''),
+                              );
                             },
                           )
                         : null,
@@ -239,7 +270,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF38BDF8), width: 1.2),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF38BDF8),
+                        width: 1.2,
+                      ),
                     ),
                   ),
                 ),
@@ -257,7 +291,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                         side: BorderSide(color: tokens.border),
                       ),
                     ),
-                    icon: const Icon(LucideIcons.slidersHorizontal, color: Color(0xFF38BDF8), size: 19),
+                    icon: const Icon(
+                      LucideIcons.slidersHorizontal,
+                      color: Color(0xFF38BDF8),
+                      size: 19,
+                    ),
                     onPressed: () {
                       showModalBottomSheet(
                         context: context,
@@ -289,7 +327,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
 
               // Multi-select toggle button
               IconButton(
-                tooltip: _isSelectionMode ? 'Cancel Selection' : 'Select Multiple',
+                tooltip: _isSelectionMode
+                    ? 'Cancel Selection'
+                    : 'Select Multiple',
                 style: IconButton.styleFrom(
                   backgroundColor: _isSelectionMode
                       ? const Color(0xFF2563EB).withValues(alpha: 0.2)
@@ -297,13 +337,19 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(tokens.radius),
                     side: BorderSide(
-                      color: _isSelectionMode ? const Color(0xFF38BDF8) : tokens.border,
+                      color: _isSelectionMode
+                          ? const Color(0xFF38BDF8)
+                          : tokens.border,
                     ),
                   ),
                 ),
                 icon: Icon(
-                  _isSelectionMode ? LucideIcons.checkCheck : LucideIcons.listChecks,
-                  color: _isSelectionMode ? const Color(0xFF38BDF8) : const Color(0xFFA1A1AA),
+                  _isSelectionMode
+                      ? LucideIcons.checkCheck
+                      : LucideIcons.listChecks,
+                  color: _isSelectionMode
+                      ? const Color(0xFF38BDF8)
+                      : const Color(0xFFA1A1AA),
                   size: 19,
                 ),
                 onPressed: () {
@@ -358,16 +404,22 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
             _buildEmptyState()
           else
             ...recordings.map((rec) {
-              final isPlayingThis = recorder.currentlyPlayingPath == rec.filePath && recorder.isPlaying;
-              final isTrackActiveThis = recorder.currentlyPlayingPath == rec.filePath;
+              final isPlayingThis =
+                  recorder.currentlyPlayingPath == rec.filePath &&
+                  recorder.isPlaying;
+              final isTrackActiveThis =
+                  recorder.currentlyPlayingPath == rec.filePath;
               final isSelectedThis = _selectedIds.contains(rec.id);
 
               return RecordingListTile(
                 recording: rec,
                 isPlaying: isPlayingThis,
                 isTrackActive: isTrackActiveThis,
-                playbackPositionMs: isTrackActiveThis ? recorder.playerCurrentMs : 0,
-                playbackDurationMs: isTrackActiveThis && recorder.playerDurationMs > 0
+                playbackPositionMs: isTrackActiveThis
+                    ? recorder.playerCurrentMs
+                    : 0,
+                playbackDurationMs:
+                    isTrackActiveThis && recorder.playerDurationMs > 0
                     ? recorder.playerDurationMs
                     : rec.durationMs,
                 onSeek: (ms) => recorder.seekPlayer(ms),
@@ -391,13 +443,18 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                     _selectedIds.add(rec.id);
                   });
                 },
-                onRename: (newTitle) => recorder.renameRecording(rec.id, newTitle),
-                onNotesSaved: (notes, tags) => recorder.updateNotesAndTags(rec.id, notes, tags),
+                onRename: (newTitle) =>
+                    recorder.renameRecording(rec.id, newTitle),
+                onNotesSaved: (notes, tags) =>
+                    recorder.updateNotesAndTags(rec.id, notes, tags),
                 onDelete: () => recorder.deleteRecording(rec.id),
                 onShare: () => MeetingShareService.shareSingle(rec),
-                onWhatsAppShare: () => MeetingShareService.shareSingleToWhatsApp(rec),
-                onGeminiExtract: () => _handleGeminiExtract(context, rec, recorder),
-                onGeminiChatShare: () => GeminiVoiceService.shareToGeminiChat(rec),
+                onWhatsAppShare: () =>
+                    MeetingShareService.shareSingleToWhatsApp(rec),
+                onGeminiExtract: () =>
+                    _handleGeminiExtract(context, rec, recorder),
+                onGeminiChatShare: () =>
+                    GeminiVoiceService.shareToGeminiChat(rec),
                 onConfigureGeminiKey: () => _showGeminiApiKeyDialog(context),
               );
             }),
@@ -407,8 +464,12 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
   }
 
   // --- Shadcn Styled Bulk Action Bar ---
-  Widget _buildBulkActionBar(List<MeetingRecording> recordings, MeetingRecorderProvider recorder) {
-    final allSelected = recordings.isNotEmpty && _selectedIds.length == recordings.length;
+  Widget _buildBulkActionBar(
+    List<MeetingRecording> recordings,
+    MeetingRecorderProvider recorder,
+  ) {
+    final allSelected =
+        recordings.isNotEmpty && _selectedIds.length == recordings.length;
     final count = _selectedIds.length;
 
     final tokens = context.themeTokens;
@@ -417,7 +478,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
       decoration: BoxDecoration(
         color: tokens.surface,
         borderRadius: BorderRadius.circular(tokens.radius),
-        border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.6), width: 1.2),
+        border: Border.all(
+          color: const Color(0xFF38BDF8).withValues(alpha: 0.6),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF38BDF8).withValues(alpha: 0.1),
@@ -447,17 +511,27 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                     color: allSelected ? const Color(0xFF2563EB) : tokens.bg,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: allSelected ? const Color(0xFF38BDF8) : tokens.border,
+                      color: allSelected
+                          ? const Color(0xFF38BDF8)
+                          : tokens.border,
                     ),
                   ),
                   child: allSelected
-                      ? const Icon(LucideIcons.check, size: 15, color: Colors.white)
+                      ? const Icon(
+                          LucideIcons.check,
+                          size: 15,
+                          color: Colors.white,
+                        )
                       : null,
                 ),
                 const SizedBox(width: 8),
                 Text(
                   allSelected ? 'All' : 'Select All',
-                  style: const TextStyle(color: Color(0xFFD4D4D8), fontSize: 13, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    color: Color(0xFFD4D4D8),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),
@@ -471,11 +545,17 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
             decoration: BoxDecoration(
               color: const Color(0xFF2563EB).withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.4)),
+              border: Border.all(
+                color: const Color(0xFF2563EB).withValues(alpha: 0.4),
+              ),
             ),
             child: Text(
               '$count selected',
-              style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 11, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Color(0xFF60A5FA),
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
 
@@ -485,11 +565,17 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           IconButton(
             tooltip: 'Share Selected ($count)',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(LucideIcons.share2, color: Color(0xFF38BDF8), size: 18),
+            icon: const Icon(
+              LucideIcons.share2,
+              color: Color(0xFF38BDF8),
+              size: 18,
+            ),
             onPressed: count == 0
                 ? null
                 : () {
-                    final selected = recordings.where((r) => _selectedIds.contains(r.id)).toList();
+                    final selected = recordings
+                        .where((r) => _selectedIds.contains(r.id))
+                        .toList();
                     MeetingShareService.shareBulk(selected);
                   },
           ),
@@ -498,11 +584,17 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           IconButton(
             tooltip: 'WhatsApp Selected ($count)',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(LucideIcons.messageCircle, color: Color(0xFF22C55E), size: 19),
+            icon: const Icon(
+              LucideIcons.messageCircle,
+              color: Color(0xFF22C55E),
+              size: 19,
+            ),
             onPressed: count == 0
                 ? null
                 : () {
-                    final selected = recordings.where((r) => _selectedIds.contains(r.id)).toList();
+                    final selected = recordings
+                        .where((r) => _selectedIds.contains(r.id))
+                        .toList();
                     MeetingShareService.shareBulkToWhatsApp(selected);
                   },
           ),
@@ -511,11 +603,17 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           IconButton(
             tooltip: 'Share to Gemini Chat',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(LucideIcons.sparkles, color: Color(0xFFA855F7), size: 18),
+            icon: const Icon(
+              LucideIcons.sparkles,
+              color: Color(0xFFA855F7),
+              size: 18,
+            ),
             onPressed: count == 0
                 ? null
                 : () {
-                    final selected = recordings.where((r) => _selectedIds.contains(r.id)).toList();
+                    final selected = recordings
+                        .where((r) => _selectedIds.contains(r.id))
+                        .toList();
                     if (selected.isNotEmpty) {
                       GeminiVoiceService.shareToGeminiChat(selected.first);
                     }
@@ -526,7 +624,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           IconButton(
             tooltip: 'Delete Selected ($count)',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(LucideIcons.trash2, color: Color(0xFFEF4444), size: 18),
+            icon: const Icon(
+              LucideIcons.trash2,
+              color: Color(0xFFEF4444),
+              size: 18,
+            ),
             onPressed: count == 0
                 ? null
                 : () => _showBulkDeleteConfirmation(context, recorder, count),
@@ -544,7 +646,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
     );
   }
 
-  void _showBulkDeleteConfirmation(BuildContext context, MeetingRecorderProvider recorder, int count) {
+  void _showBulkDeleteConfirmation(
+    BuildContext context,
+    MeetingRecorderProvider recorder,
+    int count,
+  ) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -553,7 +659,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
           borderRadius: BorderRadius.circular(context.themeTokens.radius),
           side: BorderSide(color: context.themeTokens.border),
         ),
-        title: const Text('Delete Selected Recordings?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+        title: const Text(
+          'Delete Selected Recordings?',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        ),
         content: Text(
           'Are you sure you want to permanently delete $count selected recording(s) and their audio files?',
           style: const TextStyle(color: Color(0xFFA1A1AA)),
@@ -561,12 +670,17 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFFA1A1AA))),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFFA1A1AA)),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFEF4444),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             onPressed: () async {
               Navigator.pop(context);
@@ -576,7 +690,13 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               }
               _exitSelectionMode();
             },
-            child: const Text('Delete All', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Delete All',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -629,12 +749,19 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                   children: [
                     const Text(
                       'Gemini AI Analyzing Voice...',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Extracting topic tags & key takeaways',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.6),
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -646,7 +773,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
     );
 
     try {
-      final result = await GeminiVoiceService.extractVoiceInfo(filePath: rec.filePath);
+      final result = await GeminiVoiceService.extractVoiceInfo(
+        filePath: rec.filePath,
+      );
       final newTags = result.formattedTags;
       final newNotes = result.formattedNotes;
 
@@ -659,7 +788,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
             backgroundColor: const Color(0xFF18181B),
             content: Row(
               children: [
-                const Icon(LucideIcons.checkCircle2, color: Color(0xFF22C55E), size: 18),
+                const Icon(
+                  LucideIcons.checkCircle2,
+                  color: Color(0xFF22C55E),
+                  size: 18,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -693,14 +826,19 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               onPressed: () => _showGeminiApiKeyDialog(context),
             ),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }
     }
   }
 
-  Future<void> _showGeminiApiKeyDialog(BuildContext context, {VoidCallback? onSaved}) async {
+  Future<void> _showGeminiApiKeyDialog(
+    BuildContext context, {
+    VoidCallback? onSaved,
+  }) async {
     final currentKey = await GeminiVoiceService.getApiKey() ?? '';
     final ctrl = TextEditingController(text: currentKey);
     bool obscure = true;
@@ -725,12 +863,16 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                     color: const Color(0xFFA855F7).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(LucideIcons.sparkles, size: 18, color: Color(0xFFA855F7)),
+                  child: const Icon(
+                    LucideIcons.sparkles,
+                    size: 18,
+                    color: Color(0xFFA855F7),
+                  ),
                 ),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   'Gemini AI Voice Settings',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: context.themeTokens.fg, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -744,12 +886,23 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                     style: TextStyle(color: Color(0xFFA1A1AA), fontSize: 12.5),
                   ),
                   const SizedBox(height: 14),
-                  const Text('Google Gemini API Key:', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Google Gemini API Key:',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: ctrl,
                     obscureText: obscure,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontFamily: 'monospace'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontFamily: 'monospace',
+                    ),
                     decoration: InputDecoration(
                       hintText: 'AIzaSy...',
                       hintStyle: const TextStyle(color: Colors.white30),
@@ -757,16 +910,22 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                       fillColor: context.themeTokens.bg,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: context.themeTokens.border),
+                        borderSide: BorderSide(
+                          color: context.themeTokens.border,
+                        ),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       suffixIcon: IconButton(
                         icon: Icon(
                           obscure ? LucideIcons.eye : LucideIcons.eyeOff,
                           size: 16,
                           color: Colors.white60,
                         ),
-                        onPressed: () => setModalState(() => obscure = !obscure),
+                        onPressed: () =>
+                            setModalState(() => obscure = !obscure),
                       ),
                     ),
                   ),
@@ -774,20 +933,33 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                   GestureDetector(
                     onTap: () => GeminiVoiceService.openApiKeyPortal(),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: const Color(0xFF2563EB).withValues(alpha: 0.3),
+                        ),
                       ),
                       child: const Row(
                         children: [
-                          Icon(LucideIcons.externalLink, size: 14, color: Color(0xFF38BDF8)),
+                          Icon(
+                            LucideIcons.externalLink,
+                            size: 14,
+                            color: Color(0xFF38BDF8),
+                          ),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Get free Gemini API Key at Google AI Studio',
-                              style: TextStyle(color: Color(0xFF38BDF8), fontSize: 12, fontWeight: FontWeight.w600),
+                              style: TextStyle(
+                                color: Color(0xFF38BDF8),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
@@ -800,13 +972,18 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel', style: TextStyle(color: Colors.white60)),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Colors.white60),
+                ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFA855F7),
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 onPressed: () async {
                   final key = ctrl.text.trim();
@@ -816,7 +993,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                     onSaved?.call();
                   }
                 },
-                child: const Text('Save Key', style: TextStyle(fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Save Key',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           );
@@ -833,7 +1013,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
         color: tokens.surface,
         borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: recorder.isStandby ? tokens.successColor.withValues(alpha: 0.5) : tokens.border,
+          color: recorder.isStandby
+              ? tokens.successColor.withValues(alpha: 0.5)
+              : tokens.border,
           width: 1.2,
         ),
       ),
@@ -851,7 +1033,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                 ),
                 child: Icon(
                   LucideIcons.power,
-                  color: recorder.isStandby ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                  color: recorder.isStandby
+                      ? const Color(0xFF10B981)
+                      : const Color(0xFF64748B),
                   size: 18,
                 ),
               ),
@@ -860,15 +1044,18 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Instant Capture Standby',
-                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: tokens.fg, fontSize: 15, fontWeight: FontWeight.bold),
                     ),
                     Text(
                       recorder.isStandby
                           ? 'Active: Press Power ×3 or tap notification'
                           : 'Turn on to arm Power ×3 and notification tap',
-                      style: const TextStyle(color: Color(0xFF71717A), fontSize: 12),
+                      style: const TextStyle(
+                        color: Color(0xFF71717A),
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -888,14 +1075,14 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: tokens.border),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(LucideIcons.info, size: 14, color: Color(0xFF38BDF8)),
-                SizedBox(width: 8),
+                const Icon(LucideIcons.info, size: 14, color: Color(0xFF38BDF8)),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Power ×3 works even when phone is locked. Stop button is strictly on the notification.',
-                    style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 11),
+                    style: TextStyle(color: tokens.fg, fontSize: 11),
                   ),
                 ),
               ],
@@ -929,7 +1116,11 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               const SizedBox(width: 10),
               const Text(
                 'LIVE RECORDING',
-                style: TextStyle(color: Color(0xFFFCA5A5), fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: Color(0xFFFCA5A5),
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const Spacer(),
               Text(
@@ -970,12 +1161,22 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
-              icon: const Icon(LucideIcons.square, size: 16, color: Colors.white),
+              icon: const Icon(
+                LucideIcons.square,
+                size: 16,
+                color: Colors.white,
+              ),
               label: const Text(
                 'Stop Recording',
-                style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               onPressed: () => recorder.stopRecordingManual(),
             ),
@@ -992,12 +1193,18 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
       child: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF2563EB),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         icon: const Icon(LucideIcons.disc, color: Colors.white, size: 18),
         label: const Text(
           'Start Meeting Recording',
-          style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         onPressed: () => recorder.startRecordingManual(),
       ),
@@ -1016,12 +1223,20 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               color: context.themeTokens.surface,
               shape: BoxShape.circle,
             ),
-            child: Icon(LucideIcons.micOff, size: 36, color: context.themeTokens.muted),
+            child: Icon(
+              LucideIcons.micOff,
+              size: 36,
+              color: context.themeTokens.muted,
+            ),
           ),
           const SizedBox(height: 14),
           Text(
             'No meeting recordings found',
-            style: TextStyle(color: context.themeTokens.fg, fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: context.themeTokens.fg,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 6),
           const Text(
@@ -1035,7 +1250,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
   }
 
   // --- Tab 2: Focus Alarms ---
-  Widget _buildSchedulesTab(BuildContext context, MeetingScheduleProvider scheduler) {
+  Widget _buildSchedulesTab(
+    BuildContext context,
+    MeetingScheduleProvider scheduler,
+  ) {
     final schedules = scheduler.schedules;
 
     final tokens = context.themeTokens;
@@ -1044,7 +1262,12 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
       color: const Color(0xFF38BDF8),
       backgroundColor: tokens.surface,
       child: ListView(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          24 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           // Banner
           Container(
@@ -1052,7 +1275,10 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
             decoration: BoxDecoration(
               color: tokens.surface,
               borderRadius: BorderRadius.circular(tokens.radius),
-              border: Border.all(color: tokens.border, width: tokens.borderWidth),
+              border: Border.all(
+                color: tokens.border,
+                width: tokens.borderWidth,
+              ),
             ),
             child: Row(
               children: [
@@ -1062,20 +1288,27 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                     color: tokens.bg,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(LucideIcons.sparkles, color: Color(0xFFF59E0B), size: 18),
+                  child: const Icon(
+                    LucideIcons.sparkles,
+                    color: Color(0xFFF59E0B),
+                    size: 18,
+                  ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Decoupled Focus Schedules',
-                        style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: context.themeTokens.fg, fontSize: 14, fontWeight: FontWeight.bold),
                       ),
-                      Text(
+                      const Text(
                         'Rings at start, then triggers N in-between nudges evenly across the meeting window.',
-                        style: TextStyle(color: Color(0xFF71717A), fontSize: 12),
+                        style: TextStyle(
+                          color: Color(0xFF71717A),
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -1093,7 +1326,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF38BDF8),
                 side: const BorderSide(color: Color(0xFF38BDF8), width: 1.2),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               icon: const Icon(LucideIcons.plus, size: 18),
               label: const Text(
@@ -1103,7 +1338,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const ScheduleEditorScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const ScheduleEditorScreen(),
+                  ),
                 );
               },
             ),
@@ -1115,16 +1352,16 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
             Container(
               padding: const EdgeInsets.symmetric(vertical: 40),
               alignment: Alignment.center,
-              child: const Column(
+              child: Column(
                 children: [
-                  Icon(LucideIcons.bellOff, size: 36, color: Color(0xFF64748B)),
-                  SizedBox(height: 12),
+                  const Icon(LucideIcons.bellOff, size: 36, color: Color(0xFF64748B)),
+                  const SizedBox(height: 12),
                   Text(
                     'No focus schedules configured',
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: context.themeTokens.fg, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 4),
-                  Text(
+                  const SizedBox(height: 4),
+                  const Text(
                     'Create one to stay attentive during long discussions.',
                     style: TextStyle(color: Color(0xFF71717A), fontSize: 13),
                   ),
@@ -1139,7 +1376,9 @@ class _MeetingHubScreenState extends State<MeetingHubScreen>
                 onEdit: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => ScheduleEditorScreen(existingSchedule: s)),
+                    MaterialPageRoute(
+                      builder: (_) => ScheduleEditorScreen(existingSchedule: s),
+                    ),
                   );
                 },
                 onDelete: () => scheduler.deleteSchedule(s.id),

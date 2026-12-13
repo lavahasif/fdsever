@@ -62,12 +62,16 @@ class MiniPlayerBar extends StatelessWidget {
                       : tokens.surface2,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: isPlaying ? const Color(0xFF38BDF8) : Colors.transparent,
+                    color: isPlaying
+                        ? const Color(0xFF38BDF8)
+                        : Colors.transparent,
                   ),
                 ),
                 child: Icon(
                   LucideIcons.audioWaveform,
-                  color: isPlaying ? const Color(0xFF38BDF8) : const Color(0xFF94A3B8),
+                  color: isPlaying
+                      ? const Color(0xFF38BDF8)
+                      : const Color(0xFF94A3B8),
                   size: 18,
                 ),
               ),
@@ -78,8 +82,8 @@ class MiniPlayerBar extends StatelessWidget {
                   children: [
                     Text(
                       title.isNotEmpty ? title : 'Playing Audio',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: tokens.fg,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.2,
@@ -104,9 +108,16 @@ class MiniPlayerBar extends StatelessWidget {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Rewind 10s',
-                icon: const Icon(LucideIcons.rotateCcw, color: Color(0xFFA1A1AA), size: 17),
+                icon: const Icon(
+                  LucideIcons.rotateCcw,
+                  color: Color(0xFFA1A1AA),
+                  size: 17,
+                ),
                 onPressed: () {
-                  final target = (currentPositionMs - 10000).clamp(0, durationMs);
+                  final target = (currentPositionMs - 10000).clamp(
+                    0,
+                    durationMs,
+                  );
                   onSeek(target);
                 },
               ),
@@ -118,7 +129,9 @@ class MiniPlayerBar extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isPlaying ? const Color(0xFF38BDF8) : const Color(0xFF2563EB),
+                  color: isPlaying
+                      ? const Color(0xFF38BDF8)
+                      : const Color(0xFF2563EB),
                 ),
                 child: IconButton(
                   padding: EdgeInsets.zero,
@@ -135,9 +148,16 @@ class MiniPlayerBar extends StatelessWidget {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Fast Forward 10s',
-                icon: const Icon(LucideIcons.rotateCw, color: Color(0xFFA1A1AA), size: 17),
+                icon: const Icon(
+                  LucideIcons.rotateCw,
+                  color: Color(0xFFA1A1AA),
+                  size: 17,
+                ),
                 onPressed: () {
-                  final target = (currentPositionMs + 10000).clamp(0, durationMs);
+                  final target = (currentPositionMs + 10000).clamp(
+                    0,
+                    durationMs,
+                  );
                   onSeek(target);
                 },
               ),
@@ -146,7 +166,11 @@ class MiniPlayerBar extends StatelessWidget {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Stop Playback',
-                icon: const Icon(LucideIcons.square, color: Color(0xFFEF4444), size: 16),
+                icon: const Icon(
+                  LucideIcons.square,
+                  color: Color(0xFFEF4444),
+                  size: 16,
+                ),
                 onPressed: onStop,
               ),
 
@@ -155,7 +179,11 @@ class MiniPlayerBar extends StatelessWidget {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: 'Share File',
-                  icon: const Icon(LucideIcons.share2, color: Color(0xFF38BDF8), size: 16),
+                  icon: const Icon(
+                    LucideIcons.share2,
+                    color: Color(0xFF38BDF8),
+                    size: 16,
+                  ),
                   onPressed: onShare,
                 ),
 
@@ -164,7 +192,11 @@ class MiniPlayerBar extends StatelessWidget {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: 'Share on WhatsApp',
-                  icon: const Icon(LucideIcons.messageCircle, color: Color(0xFF22C55E), size: 17),
+                  icon: const Icon(
+                    LucideIcons.messageCircle,
+                    color: Color(0xFF22C55E),
+                    size: 17,
+                  ),
                   onPressed: onWhatsAppShare,
                 ),
             ],

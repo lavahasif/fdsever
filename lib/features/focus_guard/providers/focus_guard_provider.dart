@@ -95,7 +95,7 @@ class FocusGuardProvider extends ChangeNotifier {
     const BlockedAppInfo(packageName: 'com.zhiliaoapp.musically', appName: 'TikTok', isBlocked: true),
     const BlockedAppInfo(packageName: 'com.ss.android.ugc.trill', appName: 'TikTok (Asia)', isBlocked: true),
     const BlockedAppInfo(packageName: 'com.facebook.katana', appName: 'Facebook', isBlocked: true),
-    const BlockedAppInfo(packageName: 'com.twitter.android', appName: 'X / Twitter', isBlocked: true),
+    const BlockedAppInfo(packageName: 'com.twitter.android', appName: 'X / Twitter', isBlocked: false),
     const BlockedAppInfo(packageName: 'com.snapchat.android', appName: 'Snapchat', isBlocked: true),
     const BlockedAppInfo(packageName: 'com.reddit.frontpage', appName: 'Reddit', isBlocked: false),
   ];

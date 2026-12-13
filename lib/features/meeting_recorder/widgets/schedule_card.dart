@@ -30,7 +30,9 @@ class ScheduleCard extends StatelessWidget {
         color: tokens.surface,
         borderRadius: BorderRadius.circular(tokens.radius),
         border: Border.all(
-          color: schedule.isEnabled ? const Color(0xFF2563EB).withValues(alpha: 0.5) : tokens.border,
+          color: schedule.isEnabled
+              ? const Color(0xFF2563EB).withValues(alpha: 0.5)
+              : tokens.border,
           width: 1.2,
         ),
       ),
@@ -51,7 +53,9 @@ class ScheduleCard extends StatelessWidget {
                   ),
                   child: Icon(
                     LucideIcons.bellRing,
-                    color: schedule.isEnabled ? const Color(0xFF60A5FA) : const Color(0xFF64748B),
+                    color: schedule.isEnabled
+                        ? const Color(0xFF60A5FA)
+                        : const Color(0xFF64748B),
                     size: 18,
                   ),
                 ),
@@ -63,7 +67,7 @@ class ScheduleCard extends StatelessWidget {
                       Text(
                         schedule.title,
                         style: TextStyle(
-                          color: schedule.isEnabled ? Colors.white : const Color(0xFF94A3B8),
+                          color: schedule.isEnabled ? tokens.fg : tokens.muted,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -73,7 +77,7 @@ class ScheduleCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         schedule.repeatSummary,
-                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                        style: TextStyle(color: tokens.muted, fontSize: 12),
                       ),
                     ],
                   ),
@@ -91,21 +95,33 @@ class ScheduleCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: tokens.bg,
                 borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: tokens.border),
               ),
               child: Row(
                 children: [
-                  const Icon(LucideIcons.clock, size: 14, color: Color(0xFF38BDF8)),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${schedule.startTimeFormatted}  ➔  ${schedule.endTimeFormatted}',
-                    style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 13, fontWeight: FontWeight.bold),
+                  const Icon(
+                    LucideIcons.clock,
+                    size: 14,
+                    color: Color(0xFF38BDF8),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      '${schedule.startTimeFormatted}  ➔  ${schedule.endTimeFormatted}',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: tokens.fg,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Text(
                     '${schedule.totalDurationMinutes} min',
-                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                    style: TextStyle(color: tokens.muted, fontSize: 12),
                   ),
                 ],
               ),
@@ -116,11 +132,19 @@ class ScheduleCard extends StatelessWidget {
             if (nudges.isNotEmpty) ...[
               Row(
                 children: [
-                  const Icon(LucideIcons.sparkles, size: 12, color: Color(0xFFF59E0B)),
+                  const Icon(
+                    LucideIcons.sparkles,
+                    size: 12,
+                    color: Color(0xFFF59E0B),
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${schedule.alarmCount} Refocus Nudges:',
-                    style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      color: Color(0xFFCBD5E1),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -133,7 +157,10 @@ class ScheduleCard extends StatelessWidget {
                   final h = time.hour % 12 == 0 ? 12 : time.hour % 12;
                   final m = time.minute.toString().padLeft(2, '0');
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF1E293B),
                       borderRadius: BorderRadius.circular(6),
@@ -141,7 +168,11 @@ class ScheduleCard extends StatelessWidget {
                     ),
                     child: Text(
                       '$h:$m $period',
-                      style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 11, fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                        color: Color(0xFFF59E0B),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   );
                 }).toList(),
@@ -152,23 +183,39 @@ class ScheduleCard extends StatelessWidget {
             // Modes & Song Row
             Row(
               children: [
-                _buildModeBadge('Start: ${schedule.startAlarmMode.toUpperCase()}'),
+                _buildModeBadge(
+                  'Start: ${schedule.startAlarmMode.toUpperCase()}',
+                ),
                 const SizedBox(width: 6),
-                _buildModeBadge('Nudge: ${schedule.nudgeAlarmMode.toUpperCase()}'),
+                _buildModeBadge(
+                  'Nudge: ${schedule.nudgeAlarmMode.toUpperCase()}',
+                ),
                 const Spacer(),
                 IconButton(
                   tooltip: 'Test Alarm Sound',
-                  icon: const Icon(LucideIcons.volume2, size: 18, color: Color(0xFF38BDF8)),
+                  icon: const Icon(
+                    LucideIcons.volume2,
+                    size: 18,
+                    color: Color(0xFF38BDF8),
+                  ),
                   onPressed: onTestAlarm,
                 ),
                 IconButton(
                   tooltip: 'Edit Schedule',
-                  icon: const Icon(LucideIcons.pencil, size: 16, color: Color(0xFF94A3B8)),
+                  icon: const Icon(
+                    LucideIcons.pencil,
+                    size: 16,
+                    color: Color(0xFF94A3B8),
+                  ),
                   onPressed: onEdit,
                 ),
                 IconButton(
                   tooltip: 'Delete Schedule',
-                  icon: const Icon(LucideIcons.trash2, size: 16, color: Color(0xFFEF4444)),
+                  icon: const Icon(
+                    LucideIcons.trash2,
+                    size: 16,
+                    color: Color(0xFFEF4444),
+                  ),
                   onPressed: onDelete,
                 ),
               ],
@@ -180,16 +227,25 @@ class ScheduleCard extends StatelessWidget {
   }
 
   Widget _buildModeBadge(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xFF27272A),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold),
-      ),
+    return Builder(
+      builder: (context) {
+        final tokens = context.themeTokens;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(
+            color: tokens.surface2,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: tokens.muted,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        );
+      },
     );
   }
 }

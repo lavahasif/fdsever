@@ -130,11 +130,11 @@ class FocusAccessibilityService : AccessibilityService() {
             "com.zhiliaoapp.musically",
             "com.ss.android.ugc.trill",
             "com.facebook.katana",
-            "com.twitter.android",
             "com.snapchat.android"
         )
         var unblockedPackages: MutableSet<String> = mutableSetOf(
-            "com.reddit.frontpage"
+            "com.reddit.frontpage",
+            "com.twitter.android"
         )
 
         var listener: ((packageName: String, reason: String) -> Unit)? = null

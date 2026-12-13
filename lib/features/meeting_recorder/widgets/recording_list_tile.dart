@@ -67,7 +67,9 @@ class RecordingListTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF1E293B).withValues(alpha: 0.7)
+              ? tokens.accent.withValues(
+                  alpha: tokens.isDarkSurface ? 0.14 : 0.08,
+                )
               : tokens.surface,
           borderRadius: BorderRadius.circular(tokens.radius),
           border: Border.all(
@@ -93,15 +95,23 @@ class RecordingListTile extends StatelessWidget {
                         height: 24,
                         margin: const EdgeInsets.only(right: 12),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF2563EB) : tokens.bg,
+                          color: isSelected
+                              ? const Color(0xFF2563EB)
+                              : tokens.bg,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF38BDF8) : const Color(0xFF3F3F46),
+                            color: isSelected
+                                ? const Color(0xFF38BDF8)
+                                : const Color(0xFF3F3F46),
                             width: 1.5,
                           ),
                         ),
                         child: isSelected
-                            ? const Icon(LucideIcons.check, size: 16, color: Colors.white)
+                            ? const Icon(
+                                LucideIcons.check,
+                                size: 16,
+                                color: Colors.white,
+                              )
                             : null,
                       ),
                     ),
@@ -114,11 +124,15 @@ class RecordingListTile extends StatelessWidget {
                         height: 40,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isPlaying ? const Color(0xFF38BDF8) : const Color(0xFF2563EB),
+                          color: isPlaying
+                              ? const Color(0xFF38BDF8)
+                              : const Color(0xFF2563EB),
                           boxShadow: isPlaying
                               ? [
                                   BoxShadow(
-                                    color: const Color(0xFF38BDF8).withValues(alpha: 0.4),
+                                    color: const Color(
+                                      0xFF38BDF8,
+                                    ).withValues(alpha: 0.4),
                                     blurRadius: 8,
                                   ),
                                 ]
@@ -167,19 +181,28 @@ class RecordingListTile extends StatelessWidget {
                                 },
                                 child: const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 6),
-                                  child: Icon(LucideIcons.pencil, size: 14, color: Color(0xFF71717A)),
+                                  child: Icon(
+                                    LucideIcons.pencil,
+                                    size: 14,
+                                    color: Color(0xFF71717A),
+                                  ),
                                 ),
                               ),
                           ],
                         ),
                         const SizedBox(height: 3),
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               recording.formattedDate,
-                              style: const TextStyle(color: Color(0xFF71717A), fontSize: 12),
+                              style: TextStyle(
+                                color: tokens.muted,
+                                fontSize: 12,
+                              ),
                             ),
-                            const SizedBox(width: 8),
                             _buildTriggerBadge(recording.triggerLabel),
                           ],
                         ),
@@ -187,35 +210,14 @@ class RecordingListTile extends StatelessWidget {
                     ),
                   ),
 
-                  // Actions for single mode
-                  if (!isSelectionMode) ...[
-                    // Gemini AI Extraction Button
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Extract Voice with Gemini AI',
-                      icon: const Icon(LucideIcons.sparkles, size: 16, color: Color(0xFFA855F7)),
-                      onPressed: onGeminiExtract,
-                    ),
-
-                    // Direct Share Button
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Share Audio',
-                      icon: const Icon(LucideIcons.share2, size: 16, color: Color(0xFF38BDF8)),
-                      onPressed: onShare,
-                    ),
-
-                    // Direct WhatsApp Share Button
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Share to WhatsApp',
-                      icon: const Icon(LucideIcons.messageCircle, size: 18, color: Color(0xFF22C55E)),
-                      onPressed: onWhatsAppShare,
-                    ),
-
-                    // More Popup Menu
+                  // More Popup Menu on top right
+                  if (!isSelectionMode)
                     PopupMenuButton<String>(
-                      icon: Icon(LucideIcons.ellipsisVertical, color: tokens.muted, size: 16),
+                      icon: Icon(
+                        LucideIcons.ellipsisVertical,
+                        color: tokens.muted,
+                        size: 16,
+                      ),
                       color: tokens.surface,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(tokens.radius),
@@ -254,83 +256,161 @@ class RecordingListTile extends StatelessWidget {
                           child: Row(
                             children: [
                               Icon(
-                                isPlaying ? LucideIcons.pause : LucideIcons.play,
+                                isPlaying
+                                    ? LucideIcons.pause
+                                    : LucideIcons.play,
                                 size: 15,
                                 color: const Color(0xFF38BDF8),
                               ),
                               const SizedBox(width: 8),
-                              Text(isPlaying ? 'Pause' : 'Play Audio', style: const TextStyle(color: Colors.white, fontSize: 13)),
+                              Text(
+                                isPlaying ? 'Pause' : 'Play Audio',
+                                style: TextStyle(
+                                  color: tokens.fg,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'gemini_extract',
                           child: Row(
                             children: [
-                              Icon(LucideIcons.sparkles, size: 15, color: Color(0xFFA855F7)),
-                              SizedBox(width: 8),
-                              Text('Extract with Gemini AI', style: TextStyle(color: Colors.white, fontSize: 13)),
+                              const Icon(
+                                LucideIcons.sparkles,
+                                size: 15,
+                                color: Color(0xFFA855F7),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Extract with Gemini AI',
+                                style: TextStyle(
+                                  color: tokens.fg,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'gemini_chat',
                           child: Row(
                             children: [
-                              Icon(LucideIcons.messageSquareShare, size: 15, color: Color(0xFF38BDF8)),
-                              SizedBox(width: 8),
-                              Text('Share to Gemini Chat', style: TextStyle(color: Colors.white, fontSize: 13)),
+                              const Icon(
+                                LucideIcons.messageSquareShare,
+                                size: 15,
+                                color: Color(0xFF38BDF8),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Share to Gemini Chat',
+                                style: TextStyle(
+                                  color: tokens.fg,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'gemini_key',
                           child: Row(
                             children: [
-                              Icon(LucideIcons.keyRound, size: 15, color: Color(0xFFF59E0B)),
-                              SizedBox(width: 8),
-                              Text('Gemini API Key', style: TextStyle(color: Colors.white, fontSize: 13)),
+                              const Icon(
+                                LucideIcons.keyRound,
+                                size: 15,
+                                color: Color(0xFFF59E0B),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Gemini API Key',
+                                style: TextStyle(
+                                  color: tokens.fg,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                         const PopupMenuDivider(height: 1),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'share',
                           child: Row(
                             children: [
-                              Icon(LucideIcons.share2, size: 15, color: Color(0xFF38BDF8)),
-                              SizedBox(width: 8),
-                              Text('Share Audio', style: TextStyle(color: Colors.white, fontSize: 13)),
+                              const Icon(
+                                LucideIcons.share2,
+                                size: 15,
+                                color: Color(0xFF38BDF8),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Share Audio',
+                                style: TextStyle(
+                                  color: tokens.fg,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'whatsapp',
                           child: Row(
                             children: [
-                              Icon(LucideIcons.messageCircle, size: 15, color: Color(0xFF22C55E)),
-                              SizedBox(width: 8),
-                              Text('WhatsApp Share', style: TextStyle(color: Colors.white, fontSize: 13)),
+                              const Icon(
+                                LucideIcons.messageCircle,
+                                size: 15,
+                                color: Color(0xFF22C55E),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'WhatsApp Share',
+                                style: TextStyle(
+                                  color: tokens.fg,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'rename',
                           child: Row(
                             children: [
-                              Icon(LucideIcons.pencil, size: 15, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text('Rename Title', style: TextStyle(color: Colors.white, fontSize: 13)),
+                              Icon(
+                                LucideIcons.pencil,
+                                size: 15,
+                                color: tokens.fg,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Rename Title',
+                                style: TextStyle(
+                                  color: tokens.fg,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'notes',
                           child: Row(
                             children: [
-                              Icon(LucideIcons.fileText, size: 15, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text('Notes & Tags', style: TextStyle(color: Colors.white, fontSize: 13)),
+                              Icon(
+                                LucideIcons.fileText,
+                                size: 15,
+                                color: tokens.fg,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Notes & Tags',
+                                style: TextStyle(
+                                  color: tokens.fg,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -338,15 +418,24 @@ class RecordingListTile extends StatelessWidget {
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(LucideIcons.trash2, size: 15, color: Color(0xFFEF4444)),
+                              Icon(
+                                LucideIcons.trash2,
+                                size: 15,
+                                color: Color(0xFFEF4444),
+                              ),
                               SizedBox(width: 8),
-                              Text('Delete', style: TextStyle(color: Color(0xFFEF4444), fontSize: 13)),
+                              Text(
+                                'Delete',
+                                style: TextStyle(
+                                  color: Color(0xFFEF4444),
+                                  fontSize: 13,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ],
                     ),
-                  ],
                 ],
               ),
 
@@ -354,28 +443,51 @@ class RecordingListTile extends StatelessWidget {
               // Badges row: Duration, File size, Quick Extract button
               Row(
                 children: [
-                  _buildInfoBadge(LucideIcons.clock, recording.formattedDuration),
+                  _buildInfoBadge(
+                    LucideIcons.clock,
+                    recording.formattedDuration,
+                  ),
                   const SizedBox(width: 6),
-                  _buildInfoBadge(LucideIcons.hardDrive, recording.formattedSize),
+                  _buildInfoBadge(
+                    LucideIcons.hardDrive,
+                    recording.formattedSize,
+                  ),
                   if (recording.tags.isEmpty && !isSelectionMode) ...[
                     const SizedBox(width: 6),
                     GestureDetector(
                       onTap: onGeminiExtract,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFA855F7).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFFA855F7).withValues(alpha: 0.35)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2.5,
                         ),
-                        child: const Row(
+                        decoration: BoxDecoration(
+                          color: const Color(
+                            0xFFA855F7,
+                          ).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFA855F7,
+                            ).withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(LucideIcons.sparkles, size: 10, color: Color(0xFFA855F7)),
+                            Icon(
+                              LucideIcons.sparkles,
+                              size: 10,
+                              color: Color(0xFFA855F7),
+                            ),
                             SizedBox(width: 3),
                             Text(
                               'Extract Tags',
-                              style: TextStyle(color: Color(0xFFD8B4FE), fontSize: 10, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                color: Color(0xFFD8B4FE),
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
@@ -405,7 +517,10 @@ class RecordingListTile extends StatelessWidget {
                 const SizedBox(height: 7),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: tokens.bg,
                     borderRadius: BorderRadius.circular(tokens.radius),
@@ -416,7 +531,11 @@ class RecordingListTile extends StatelessWidget {
                     children: [
                       const Row(
                         children: [
-                          Icon(LucideIcons.sparkle, size: 10, color: Color(0xFFA855F7)),
+                          Icon(
+                            LucideIcons.sparkle,
+                            size: 10,
+                            color: Color(0xFFA855F7),
+                          ),
                           SizedBox(width: 4),
                           Text(
                             'KEY POINTS & TAKEAWAYS',
@@ -432,8 +551,8 @@ class RecordingListTile extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         recording.notes,
-                        style: const TextStyle(
-                          color: Color(0xFFD4D4D8),
+                        style: TextStyle(
+                          color: tokens.fg,
                           fontSize: 11.5,
                           height: 1.35,
                         ),
@@ -449,12 +568,17 @@ class RecordingListTile extends StatelessWidget {
               if (isTrackActive) ...[
                 const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: tokens.surface2,
                     borderRadius: BorderRadius.circular(tokens.radius),
                     border: Border.all(
-                      color: isPlaying ? const Color(0xFF38BDF8).withValues(alpha: 0.4) : tokens.border,
+                      color: isPlaying
+                          ? const Color(0xFF38BDF8).withValues(alpha: 0.4)
+                          : tokens.border,
                     ),
                   ),
                   child: Column(
@@ -465,19 +589,35 @@ class RecordingListTile extends StatelessWidget {
                         children: [
                           IconButton(
                             visualDensity: VisualDensity.compact,
-                            icon: const Icon(LucideIcons.rotateCcw, size: 16, color: Colors.white70),
+                            icon: Icon(
+                              LucideIcons.rotateCcw,
+                              size: 16,
+                              color: tokens.fg,
+                            ),
                             tooltip: 'Rewind 10s',
                             onPressed: onSeek != null && playbackDurationMs > 0
-                                ? () => onSeek!((playbackPositionMs - 10000).clamp(0, playbackDurationMs))
+                                ? () => onSeek!(
+                                    (playbackPositionMs - 10000).clamp(
+                                      0,
+                                      playbackDurationMs,
+                                    ),
+                                  )
                                 : null,
                           ),
                           const SizedBox(width: 8),
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: isPlaying ? const Color(0xFF2563EB) : const Color(0xFF38BDF8),
+                              backgroundColor: isPlaying
+                                  ? const Color(0xFF2563EB)
+                                  : const Color(0xFF38BDF8),
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 6,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                             icon: Icon(
                               isPlaying ? LucideIcons.pause : LucideIcons.play,
@@ -485,23 +625,39 @@ class RecordingListTile extends StatelessWidget {
                             ),
                             label: Text(
                               isPlaying ? 'Pause' : 'Play',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             onPressed: onPlayToggle,
                           ),
                           const SizedBox(width: 8),
                           IconButton(
                             visualDensity: VisualDensity.compact,
-                            icon: const Icon(LucideIcons.rotateCw, size: 16, color: Colors.white70),
+                            icon: Icon(
+                              LucideIcons.rotateCw,
+                              size: 16,
+                              color: tokens.fg,
+                            ),
                             tooltip: 'Forward 10s',
                             onPressed: onSeek != null && playbackDurationMs > 0
-                                ? () => onSeek!((playbackPositionMs + 10000).clamp(0, playbackDurationMs))
+                                ? () => onSeek!(
+                                    (playbackPositionMs + 10000).clamp(
+                                      0,
+                                      playbackDurationMs,
+                                    ),
+                                  )
                                 : null,
                           ),
                           const SizedBox(width: 4),
                           IconButton(
                             visualDensity: VisualDensity.compact,
-                            icon: const Icon(LucideIcons.square, size: 15, color: Color(0xFFEF4444)),
+                            icon: const Icon(
+                              LucideIcons.square,
+                              size: 15,
+                              color: Color(0xFFEF4444),
+                            ),
                             tooltip: 'Stop',
                             onPressed: onStop,
                           ),
@@ -513,19 +669,27 @@ class RecordingListTile extends StatelessWidget {
                       SliderTheme(
                         data: SliderTheme.of(context).copyWith(
                           trackHeight: 3,
-                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 6,
+                          ),
+                          overlayShape: const RoundSliderOverlayShape(
+                            overlayRadius: 12,
+                          ),
                           activeTrackColor: const Color(0xFF38BDF8),
                           inactiveTrackColor: tokens.border,
                           thumbColor: const Color(0xFF38BDF8),
                         ),
                         child: Slider(
                           value: playbackDurationMs > 0
-                              ? (playbackPositionMs / playbackDurationMs).clamp(0.0, 1.0)
+                              ? (playbackPositionMs / playbackDurationMs).clamp(
+                                  0.0,
+                                  1.0,
+                                )
                               : 0.0,
                           onChanged: onSeek != null && playbackDurationMs > 0
                               ? (val) {
-                                  final targetMs = (val * playbackDurationMs).toInt();
+                                  final targetMs = (val * playbackDurationMs)
+                                      .toInt();
                                   onSeek!(targetMs);
                                 }
                               : null,
@@ -538,11 +702,19 @@ class RecordingListTile extends StatelessWidget {
                           children: [
                             Text(
                               _formatMs(playbackPositionMs),
-                              style: const TextStyle(fontSize: 11, color: Colors.white60, fontFamily: 'monospace'),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: tokens.muted,
+                                fontFamily: 'monospace',
+                              ),
                             ),
                             Text(
                               _formatMs(playbackDurationMs),
-                              style: const TextStyle(fontSize: 11, color: Colors.white38, fontFamily: 'monospace'),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: tokens.muted,
+                                fontFamily: 'monospace',
+                              ),
                             ),
                           ],
                         ),
@@ -564,11 +736,17 @@ class RecordingListTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF2563EB).withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.4)),
+        border: Border.all(
+          color: const Color(0xFF2563EB).withValues(alpha: 0.4),
+        ),
       ),
       child: Text(
         label,
-        style: const TextStyle(color: Color(0xFF60A5FA), fontSize: 10, fontWeight: FontWeight.bold),
+        style: const TextStyle(
+          color: Color(0xFF60A5FA),
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -590,7 +768,11 @@ class RecordingListTile extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 text,
-                style: TextStyle(color: tokens.fg, fontSize: 11, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  color: tokens.fg,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
@@ -604,9 +786,11 @@ class RecordingListTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1B4B).withValues(alpha: 0.6),
+        color: const Color(0xFFA855F7).withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFA855F7).withValues(alpha: 0.35)),
+        border: Border.all(
+          color: const Color(0xFFA855F7).withValues(alpha: 0.35),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -616,7 +800,7 @@ class RecordingListTile extends StatelessWidget {
           Text(
             clean,
             style: const TextStyle(
-              color: Color(0xFFE9D5FF),
+              color: Color(0xFFA855F7),
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
@@ -635,8 +819,13 @@ class RecordingListTile extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: tokens.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.radius)),
-        title: Text('Notes & Tags', style: TextStyle(color: tokens.fg, fontWeight: FontWeight.bold)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radius),
+        ),
+        title: Text(
+          'Notes & Tags',
+          style: TextStyle(color: tokens.fg, fontWeight: FontWeight.bold),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -648,7 +837,9 @@ class RecordingListTile extends StatelessWidget {
                 labelStyle: TextStyle(color: tokens.muted),
                 filled: true,
                 fillColor: tokens.bg,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(tokens.radius)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(tokens.radius),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -661,7 +852,9 @@ class RecordingListTile extends StatelessWidget {
                 labelStyle: TextStyle(color: tokens.muted),
                 filled: true,
                 fillColor: tokens.bg,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(tokens.radius)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(tokens.radius),
+                ),
               ),
             ),
           ],
@@ -669,10 +862,15 @@ class RecordingListTile extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF94A3B8))),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFF94A3B8)),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2563EB)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2563EB),
+            ),
             onPressed: () {
               onNotesSaved(notesCtrl.text.trim(), tagsCtrl.text.trim());
               Navigator.pop(context);
@@ -690,7 +888,9 @@ class RecordingListTile extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: tokens.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.radius)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radius),
+        ),
         title: Text('Delete Recording?', style: TextStyle(color: tokens.fg)),
         content: Text(
           'This will permanently delete "${recording.title}" and its audio file from device storage.',
@@ -699,10 +899,15 @@ class RecordingListTile extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF94A3B8))),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFF94A3B8)),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+            ),
             onPressed: () {
               Navigator.pop(context);
               onDelete();

@@ -1,6 +1,10 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../providers/web_server_provider.dart';
 import '../../theme_studio/models/theme_studio_tokens.dart';
@@ -17,6 +21,9 @@ class WebServerScreen extends StatefulWidget {
 class _WebServerScreenState extends State<WebServerScreen> {
   late final TextEditingController _hostController;
   late final TextEditingController _portController;
+  List<FileSystemEntity> _uploadedFiles = [];
+  bool _loadingFiles = false;
+  int _lastLogCount = 0;
 
   @override
   void initState() {
@@ -24,6 +31,33 @@ class _WebServerScreenState extends State<WebServerScreen> {
     final provider = context.read<WebServerProvider>();
     _hostController = TextEditingController(text: provider.host);
     _portController = TextEditingController(text: provider.port.toString());
+    _lastLogCount = provider.logs.length;
+    _loadUploadedFiles();
+  }
+
+  Future<void> _loadUploadedFiles() async {
+    if (_loadingFiles) return;
+    setState(() => _loadingFiles = true);
+    try {
+      final docsDir = await getApplicationDocumentsDirectory();
+      final dir = Directory(p.join(docsDir.path, 'fdserver_uploads'));
+      if (!await dir.exists()) {
+        if (mounted) setState(() => _uploadedFiles = []);
+        return;
+      }
+      final items = (await dir.list().toList()).whereType<File>().toList();
+      items.sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
+      if (mounted) setState(() => _uploadedFiles = items);
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingFiles = false);
+    }
+  }
+
+  String _formatBytes(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
   @override
@@ -41,6 +75,13 @@ class _WebServerScreenState extends State<WebServerScreen> {
   @override
   Widget build(BuildContext context) {
     final serverProvider = context.watch<WebServerProvider>();
+    if (serverProvider.logs.length != _lastLogCount) {
+      _lastLogCount = serverProvider.logs.length;
+      if (serverProvider.logs.isNotEmpty &&
+          serverProvider.logs.first.path.contains('upload')) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _loadUploadedFiles());
+      }
+    }
 
     // Keep controllers in sync if updated externally
     if (_hostController.text != serverProvider.host && !serverProvider.isRunning) {
@@ -360,6 +401,31 @@ class _WebServerScreenState extends State<WebServerScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Expanded(
+                child: Text('Uploaded Files (Server Storage)',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              ),
+              ShadButton.outline(
+                size: ShadButtonSize.sm,
+                onPressed: _loadUploadedFiles,
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.refreshCw, size: 13),
+                    SizedBox(width: 6),
+                    Text('Refresh', style: TextStyle(fontSize: 12)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _buildUploadedFilesCard(context, serverProvider),
+
+          const SizedBox(height: 22),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Expanded(
                 child: Text('Live Server Requests',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               ),
@@ -483,6 +549,7 @@ class _WebServerScreenState extends State<WebServerScreen> {
       {'route': '/notes', 'label': 'Synchronized Device Notes', 'type': 'GET'},
       {'route': '/api/status', 'label': 'Server Health & Telemetry', 'type': 'JSON'},
       {'route': '/api/notes', 'label': 'Device Notes JSON API', 'type': 'JSON'},
+      {'route': '/api/files', 'label': 'Uploaded Files Listing JSON API', 'type': 'JSON'},
       {'route': '/api/upload', 'label': 'Binary File Upload Stream', 'type': 'POST'},
       {'route': '/api/install-apk', 'label': 'Remote APK Package Installer', 'type': 'POST'},
     ];
@@ -567,6 +634,98 @@ class _WebServerScreenState extends State<WebServerScreen> {
                     ),
                   ),
                 ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildUploadedFilesCard(BuildContext context, WebServerProvider provider) {
+    final tokens = context.themeTokens;
+    if (_uploadedFiles.isEmpty) {
+      return ShadCard(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: Text(
+            'No files uploaded yet. Upload via the Web Portal (/upload) or POST /api/upload.',
+            style: TextStyle(color: tokens.muted, fontSize: 12.5),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    return ShadCard(
+      padding: const EdgeInsets.all(6),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: _uploadedFiles.length,
+        separatorBuilder: (_, _) => const Divider(height: 1),
+        itemBuilder: (context, index) {
+          final file = _uploadedFiles[index] as File;
+          final name = p.basename(file.path);
+          final stat = file.statSync();
+          final downloadUrl = '${provider.serverUrl}/api/files/${Uri.encodeComponent(name)}';
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                Icon(LucideIcons.file, size: 16, color: tokens.accent),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: tokens.fg,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        _formatBytes(stat.size),
+                        style: TextStyle(fontSize: 11, color: tokens.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                ShadButton.ghost(
+                  size: ShadButtonSize.sm,
+                  onPressed: () => SharePlus.instance.share(
+                    ShareParams(files: [XFile(file.path)], text: name),
+                  ),
+                  child: const Icon(LucideIcons.share2, size: 14),
+                ),
+                if (provider.isRunning)
+                  ShadButton.ghost(
+                    size: ShadButtonSize.sm,
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: downloadUrl));
+                      ShadToaster.of(context).show(
+                        ShadToast(
+                          title: const Text('Download URL Copied'),
+                          description: Text(downloadUrl),
+                        ),
+                      );
+                    },
+                    child: const Icon(LucideIcons.link, size: 14),
+                  ),
+                ShadButton.ghost(
+                  size: ShadButtonSize.sm,
+                  onPressed: () async {
+                    if (await file.exists()) await file.delete();
+                    await _loadUploadedFiles();
+                  },
+                  child: Icon(LucideIcons.trash2, size: 14, color: tokens.dangerColor),
+                ),
               ],
             ),
           );

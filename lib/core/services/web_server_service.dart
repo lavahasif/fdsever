@@ -3,6 +3,8 @@ import 'package:fdserver/core/services/apk_install_service.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart' as shelf_router;
@@ -103,8 +105,96 @@ class WebServerService {
       // HTML Notes view
       app.get('/notes', (Request request) => _serveAssetHtml('assets/files/index.html', 'FDServer - Notes'));
 
-      // Files list
+      // Files list (Web UI)
       app.get('/files', (Request request) => _serveAssetHtml('assets/files/index.html', 'FDServer - Files'));
+
+      // API Uploaded Files List
+      app.get('/api/files', (Request request) async {
+        try {
+          final dir = await _getUploadsDir();
+          final entities = await dir.list().toList();
+          final files = <Map<String, dynamic>>[];
+
+          for (final entity in entities) {
+            if (entity is File) {
+              final stat = await entity.stat();
+              final name = p.basename(entity.path);
+              files.add({
+                'name': name,
+                'size': stat.size,
+                'modifiedAt': stat.modified.toIso8601String(),
+                'downloadUrl': '/api/files/${Uri.encodeComponent(name)}',
+              });
+            }
+          }
+
+          files.sort((a, b) => (b['modifiedAt'] as String).compareTo(a['modifiedAt'] as String));
+
+          return Response.ok(
+            json.encode({'files': files, 'count': files.length}),
+            headers: {'content-type': 'application/json'},
+          );
+        } catch (e) {
+          return Response.internalServerError(
+            body: json.encode({'error': e.toString()}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+      });
+
+      // API Download Uploaded File
+      app.get('/api/files/<name>', (Request request, String name) async {
+        try {
+          final safeName = _sanitizeFileName(name);
+          final dir = await _getUploadsDir();
+          final file = File(p.join(dir.path, safeName));
+          if (!await file.exists()) {
+            return Response.notFound(
+              json.encode({'error': 'File not found'}),
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          final stat = await file.stat();
+          return Response.ok(
+            file.openRead(),
+            headers: {
+              'content-type': 'application/octet-stream',
+              'content-length': stat.size.toString(),
+              'content-disposition': 'attachment; filename="${safeName.replaceAll('"', '_')}"',
+            },
+          );
+        } catch (e) {
+          return Response.internalServerError(
+            body: json.encode({'error': e.toString()}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+      });
+
+      // API Delete Uploaded File
+      app.delete('/api/files/<name>', (Request request, String name) async {
+        try {
+          final safeName = _sanitizeFileName(name);
+          final dir = await _getUploadsDir();
+          final file = File(p.join(dir.path, safeName));
+          if (!await file.exists()) {
+            return Response.notFound(
+              json.encode({'error': 'File not found'}),
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          await file.delete();
+          return Response.ok(
+            json.encode({'success': true, 'deleted': safeName}),
+            headers: {'content-type': 'application/json'},
+          );
+        } catch (e) {
+          return Response.internalServerError(
+            body: json.encode({'error': e.toString()}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+      });
 
       // 404 Route
       app.get('/n404', (Request request) => _serveAssetHtml('assets/files/404.html', 'FDServer - 404'));
@@ -144,10 +234,31 @@ class WebServerService {
       app.post('/api/upload', (Request request) async {
         try {
           final bodyBytes = await request.read().fold<List<int>>([], (a, b) => a..addAll(b));
+          final contentType = request.headers['content-type'] ?? '';
+          String? rawName = request.headers['x-file-name'] ?? request.url.queryParameters['name'];
+          List<int> fileBytes = bodyBytes;
+
+          if (contentType.toLowerCase().contains('multipart/form-data')) {
+            final parsed = _extractMultipartFile(contentType, bodyBytes);
+            if (parsed != null) {
+              rawName ??= parsed.fileName;
+              fileBytes = parsed.bytes;
+            }
+          }
+
+          final fileName = _sanitizeFileName(
+            rawName ?? 'upload_${DateTime.now().millisecondsSinceEpoch}.bin',
+          );
+          final dir = await _getUploadsDir();
+          final targetFile = File(p.join(dir.path, fileName));
+          await targetFile.writeAsBytes(fileBytes, flush: true);
+
           return Response.ok(
             json.encode({
               'success': true,
-              'bytesReceived': bodyBytes.length,
+              'name': fileName,
+              'bytesReceived': fileBytes.length,
+              'downloadUrl': '/api/files/${Uri.encodeComponent(fileName)}',
               'message': 'File uploaded successfully to FDServer',
             }),
             headers: {'content-type': 'application/json'},
@@ -212,6 +323,75 @@ class WebServerService {
     }
   }
 
+
+  Future<Directory> _getUploadsDir() async {
+    final docsDir = await getApplicationDocumentsDirectory();
+    final dir = Directory(p.join(docsDir.path, 'fdserver_uploads'));
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    return dir;
+  }
+
+  String _sanitizeFileName(String raw) {
+    var decoded = raw;
+    try {
+      decoded = Uri.decodeComponent(raw);
+    } catch (_) {}
+    final base = p.basename(decoded).replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_').trim();
+    if (base.isEmpty || base == '.' || base == '..') {
+      return 'upload_${DateTime.now().millisecondsSinceEpoch}.bin';
+    }
+    return base;
+  }
+
+  ({String fileName, List<int> bytes})? _extractMultipartFile(
+    String contentType,
+    List<int> bodyBytes,
+  ) {
+    final boundaryMatch = RegExp(r'boundary=([^;\s]+)', caseSensitive: false).firstMatch(contentType);
+    if (boundaryMatch == null) return null;
+    final boundary = boundaryMatch.group(1)!.replaceAll('"', '');
+    final boundaryBytes = utf8.encode('--$boundary');
+
+    final firstBoundaryIdx = _indexOfBytes(bodyBytes, boundaryBytes, 0);
+    if (firstBoundaryIdx == -1) return null;
+
+    final headerEndMarker = utf8.encode('\r\n\r\n');
+    final headerEndIdx = _indexOfBytes(bodyBytes, headerEndMarker, firstBoundaryIdx);
+    if (headerEndIdx == -1) return null;
+
+    final headersStr = utf8.decode(
+      bodyBytes.sublist(firstBoundaryIdx, headerEndIdx),
+      allowMalformed: true,
+    );
+    final nameMatch = RegExp(r'filename="([^"]+)"', caseSensitive: false).firstMatch(headersStr);
+    final fileName = nameMatch?.group(1) ?? 'upload_${DateTime.now().millisecondsSinceEpoch}.bin';
+
+    final dataStart = headerEndIdx + headerEndMarker.length;
+    final nextBoundaryIdx = _indexOfBytes(bodyBytes, boundaryBytes, dataStart);
+    if (nextBoundaryIdx == -1 || nextBoundaryIdx <= dataStart) return null;
+
+    // Trim trailing CRLF right before the closing boundary
+    var dataEnd = nextBoundaryIdx;
+    if (dataEnd >= 2 && bodyBytes[dataEnd - 2] == 13 && bodyBytes[dataEnd - 1] == 10) {
+      dataEnd -= 2;
+    }
+
+    return (fileName: fileName, bytes: bodyBytes.sublist(dataStart, dataEnd));
+  }
+
+  int _indexOfBytes(List<int> haystack, List<int> needle, int start) {
+    if (needle.isEmpty || start < 0 || haystack.length - start < needle.length) return -1;
+    outer:
+    for (var i = start; i <= haystack.length - needle.length; i++) {
+      for (var j = 0; j < needle.length; j++) {
+        if (haystack[i + j] != needle[j]) continue outer;
+      }
+      return i;
+    }
+    return -1;
+  }
 
   void dispose() {
     stopServer();
